@@ -38,7 +38,7 @@ export default function SearchPanel({
           <SelectTrigger className="w-full">
             <SelectValue placeholder="All types" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="relative z-40" position="popper">
             <SelectItem value="all">All Types</SelectItem>
             {BLOOD_TYPES.map((bt) => (
               <SelectItem key={bt} value={bt}>

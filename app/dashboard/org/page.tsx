@@ -151,7 +151,10 @@ export default function OrgDashboardPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Map takes 2/3 on desktop */}
         <div className="lg:col-span-2">
-          <div className="overflow-hidden rounded-lg border">
+          <div
+            className="overflow-hidden relative
+           z-10 rounded-lg border"
+          >
             <DonorMapWrapper
               center={hospitalPosition}
               donors={donors}
