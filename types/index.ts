@@ -3,7 +3,7 @@ import type { BloodType } from "@/lib/constants";
 // GeoJSON Point — MongoDB stores coordinates as [longitude, latitude]
 export interface GeoJSONPoint {
   type: "Point";
-  coordinates: [number, number]; // [lng, lat]
+  coordinates: [number, number]; // [longitude, latitude]
 }
 
 // Base user fields shared by Donor and Organization

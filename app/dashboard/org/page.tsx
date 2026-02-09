@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Droplets, Loader2 } from "lucide-react";
 import SearchPanel from "@/components/dashboard/SearchPanel";
 import DonorList from "@/components/dashboard/DonorList";
-import DonorMapWrapper from "@/map/DonorMapWrapper";
+import DonorMapWrapper from "@/mapComponents/DonorMapWrapper";
 import { POKHARA_COORDS, DEFAULT_RADIUS } from "@/lib/constants";
 import type { Donor, SearchResponse } from "@/types";
 

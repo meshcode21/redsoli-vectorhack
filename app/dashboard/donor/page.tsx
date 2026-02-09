@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { Droplets, MapPin, Phone, Mail, Loader2 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
-import DonorMapWrapper from "@/map/DonorMapWrapper";
+import DonorMapWrapper from "@/mapComponents/DonorMapWrapper";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
