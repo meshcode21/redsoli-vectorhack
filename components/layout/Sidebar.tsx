@@ -15,15 +15,8 @@ import { cn } from "@/lib/utils";
 
 const sidebarLinks = [
   { href: "/dashboard/org", label: "Dashboard", icon: LayoutDashboard },
-  {
-    href: "/dashboard/org",
-    label: "Search Donors",
-    icon: Search,
-    hash: "#search",
-  },
-  { href: "/dashboard/donor", label: "Donor Profile", icon: User },
+  { href: "/dashboard/org/profile", label: "Organization Profile", icon: User },
   { href: "#", label: "Alerts (Soon)", icon: Bell },
-  { href: "#", label: "Settings (Soon)", icon: Settings },
 ];
 
 export default function Sidebar() {
@@ -32,11 +25,14 @@ export default function Sidebar() {
   return (
     <aside className="flex h-full w-64 flex-col border-r bg-sidebar">
       {/* Sidebar header */}
+
       <div className="flex h-16 items-center gap-2 border-b px-6">
-        <Droplets className="h-6 w-6 text-red-600" />
-        <span className="text-lg font-bold">
-          Red<span className="text-red-600">soil</span>
-        </span>
+        <Link className="flex gap-2" href="/">
+          <Droplets className="h-6 w-6 text-red-600" />
+          <span className="text-lg font-bold">
+            Red<span className="text-red-600">soil</span>
+          </span>
+        </Link>
       </div>
 
       {/* Navigation */}
