@@ -3,13 +3,13 @@
 import { Users } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import DonorCard from "@/components/dashboard/DonorCard";
-import type { SearchResult } from "@/types";
+import type { Donor } from "@/types";
 
 interface DonorListProps {
-  donors: SearchResult[];
+  donors: Donor[];
   isLoading: boolean;
   showContact?: boolean;
-  onContact?: (donor: SearchResult) => void;
+  onContact?: (donor: Donor) => void;
 }
 
 export default function DonorList({

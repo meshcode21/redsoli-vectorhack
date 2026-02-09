@@ -4,13 +4,13 @@ import { Phone, Clock, Droplets } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { SearchResult } from "@/types";
+import type { Donor } from "@/types";
 
 interface DonorCardProps {
-  donor: SearchResult;
+  donor: Donor;
   /** If true, show the contact button (hidden for guest view) */
   showContact?: boolean;
-  onContact?: (donor: SearchResult) => void;
+  onContact?: (donor: Donor) => void;
 }
 
 export default function DonorCard({

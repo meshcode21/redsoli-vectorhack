@@ -3,14 +3,48 @@
 import { useState } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { Search, MapPin, Droplets } from 'lucide-react';
-import Navbar from '@/components/layout/Navbar';
+import { Search, MapPin } from 'lucide-react';
 import { BLOOD_TYPES } from '@/lib/constants';
+import type { Donor } from '@/types';
 
 const DonorMap = dynamic(() => import('@/mapComponents/DonorMapWrapper'), {
   ssr: false,
   loading: () => <div className="h-full w-full flex items-center justify-center bg-gray-50">Loading Map...</div>
 });
+
+
+// dummy data for testing the map UI — in production this comes from the search API
+const DUMMY_DONORS: Donor[] = [
+  { 
+    id: 1, 
+    name: "John Doe", 
+    bloodType: "A+", 
+    phone: "9800000001", 
+    isAvailable: true, 
+    lastDonationDate: "2023-12-01",
+    location: { type: "Point", coordinates: [83.990, 28.215] } 
+  },
+  { 
+    id: 2, 
+    name: "Sarah Smith", 
+    bloodType: "B+", 
+    phone: "9800000002", 
+    isAvailable: true, 
+    location: { type: "Point", coordinates: [83.980, 28.200] } 
+  },
+  { 
+    id: 3, 
+    name: "Mike Ross", 
+    bloodType: "O-", 
+    phone: "9800000003", 
+    isAvailable: false, 
+    lastDonationDate: "2024-01-15",
+    location: { type: "Point", coordinates: [83.975, 28.220] } 
+  },
+];
+
+// --------------------------------
+
 
 export default function MapPage() {
   const searchParams = useSearchParams();
@@ -103,6 +137,7 @@ export default function MapPage() {
             key={`map-${lat}-${lng}-${urlRadius}`}
             center={{ lat, lng }}
             radius={urlRadius}
+            donors={DUMMY_DONORS}
           />
         </section>
       </main>
