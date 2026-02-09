@@ -1,8 +1,9 @@
-/*
+/**
  * app/api/seed/route.ts
  * DEV ONLY — Seed the database with test donors and organizations.
  * Usage: GET /api/seed
  */
+
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Donor, Organization, User } from "@/models/User";
@@ -69,8 +70,8 @@ const HOSPITALS = [
   },
 ];
 
-// Only allow seeding in development
 export async function GET() {
+  // Only allow seeding in development
   if (process.env.NODE_ENV === "production") {
     return NextResponse.json(
       { error: "Seeding is disabled in production" },
@@ -81,6 +82,7 @@ export async function GET() {
   try {
     await connectDB();
 
+    // Clear existing data
     await User.deleteMany({});
 
     // Hash a shared test password for all seed users
