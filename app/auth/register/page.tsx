@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -68,8 +69,19 @@ function DonorForm() {
         return;
       }
 
-      // Redirect to login after successful registration
-      router.push("/auth/login?registered=true");
+      // Auto sign-in and redirect to donor dashboard
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (result?.ok) {
+        router.push("/dashboard/donor");
+      } else {
+        // Fallback: send to login if auto sign-in fails
+        router.push("/auth/login?registered=true");
+      }
     } catch {
       setError("Something went wrong. Please try again.");
       setLoading(false);
@@ -171,7 +183,6 @@ function DonorForm() {
   );
 }
 
-
 function OrgForm() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -210,7 +221,18 @@ function OrgForm() {
         return;
       }
 
-      router.push("/auth/login?registered=true");
+      // Auto sign-in and redirect to org dashboard
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (result?.ok) {
+        router.push("/dashboard/org");
+      } else {
+        router.push("/auth/login?registered=true");
+      }
     } catch {
       setError("Something went wrong. Please try again.");
       setLoading(false);
@@ -313,7 +335,7 @@ function OrgForm() {
 
 export default function RegisterPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-red-50 to-white px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center bg-linear-to-br from-red-50 to-white px-4 py-8">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">

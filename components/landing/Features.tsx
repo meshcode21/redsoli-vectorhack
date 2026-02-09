@@ -53,7 +53,7 @@ export default function Features() {
           return (
             <Card
               key={feature.title}
-              className="relative border-0 bg-gradient-to-b from-muted/50 to-muted/20 transition-shadow hover:shadow-lg"
+              className="relative border-0 bg-linear-to-b from-muted/50 to-muted/20 transition-shadow hover:shadow-lg"
             >
               <CardHeader>
                 <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-lg bg-red-100 dark:bg-red-900/30">

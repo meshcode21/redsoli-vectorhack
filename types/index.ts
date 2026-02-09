@@ -6,7 +6,7 @@ export interface GeoJSONPoint {
   coordinates: [number, number]; // [lng, lat]
 }
 
-// Base user fields shared by Donor and Organization 
+// Base user fields shared by Donor and Organization
 export interface IUserBase {
   _id: string;
   name: string;
@@ -18,7 +18,7 @@ export interface IUserBase {
   updatedAt: Date;
 }
 
-// Donor-specific fields 
+// Donor-specific fields
 export interface IDonor extends IUserBase {
   role: "donor";
   bloodType: BloodType;
@@ -26,18 +26,19 @@ export interface IDonor extends IUserBase {
   lastDonationDate?: Date;
 }
 
-// Organization-specific fields 
+// Organization-specific fields
 export interface IOrganization extends IUserBase {
   role: "organization";
   orgName: string;
+  address?: string;
   isPremium: boolean;
   licenseNumber?: string;
 }
 
-// Union type for any user 
+// Union type for any user
 export type IUser = IDonor | IOrganization;
 
-// Parameters for the radius search API 
+// Parameters for the radius search API
 export interface SearchParams {
   lat: number;
   lng: number;
@@ -45,10 +46,11 @@ export interface SearchParams {
   bloodType?: BloodType;
 }
 
-// Single donor result returned from the search API 
+// Single donor result returned from the search API
 export interface SearchResult {
   _id: string;
   name: string;
+  email: string;
   bloodType: BloodType;
   phone: string;
   isAvailable: boolean;
@@ -56,13 +58,13 @@ export interface SearchResult {
   location: GeoJSONPoint;
 }
 
-// Search API response shape 
+// Search API response shape
 export interface SearchResponse {
   donors: SearchResult[];
   count: number;
 }
 
-// Payload for the email alert API 
+// Payload for the email alert API
 export interface AlertPayload {
   recipientEmail: string;
   donorName: string;

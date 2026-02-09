@@ -10,14 +10,14 @@ const pointSchema = new Schema(
       required: true,
     },
     coordinates: {
-      type: [Number], 
+      type: [Number],
       required: true,
     },
   },
   { _id: false },
 );
 
-//  Base User Schema 
+//  Base User Schema
 export interface IUserDocument extends Document {
   name: string;
   email: string;
@@ -80,6 +80,7 @@ const donorSchema = new Schema<IDonorDocument>(
 export interface IOrgDocument extends IUserDocument {
   role: "organization";
   orgName: string;
+  address?: string;
   isPremium: boolean;
   licenseNumber?: string;
 }
@@ -87,6 +88,7 @@ export interface IOrgDocument extends IUserDocument {
 const orgSchema = new Schema<IOrgDocument>(
   {
     orgName: { type: String, required: true, trim: true },
+    address: { type: String, trim: true },
     isPremium: { type: Boolean, default: false },
     licenseNumber: { type: String },
   },
@@ -94,16 +96,67 @@ const orgSchema = new Schema<IOrgDocument>(
 );
 
 //  Model Exports
-// Prevent model re-compilation during HMR
-const User: Model<IUserDocument> =
-  mongoose.models.User || mongoose.model<IUserDocument>("User", userSchema);
+// Lazy initialization to prevent Turbopack from evaluating mongoose in browser context.
+// Models are created on first access and cached for HMR reuse.
+let _User: Model<IUserDocument>;
+let _Donor: Model<IDonorDocument>;
+let _Organization: Model<IOrgDocument>;
+let _initialized = false;
 
-const Donor: Model<IDonorDocument> =
-  (mongoose.models.donor as Model<IDonorDocument>) ||
-  User.discriminator<IDonorDocument>("donor", donorSchema);
+function ensureModels() {
+  if (_initialized) return;
+  _initialized = true;
 
-const Organization: Model<IOrgDocument> =
-  (mongoose.models.organization as Model<IOrgDocument>) ||
-  User.discriminator<IOrgDocument>("organization", orgSchema);
+  const existing = mongoose.models ?? {};
 
-export { User, Donor, Organization };
+  _User =
+    (existing.User as Model<IUserDocument>) ||
+    mongoose.model<IUserDocument>("User", userSchema);
+
+  _Donor =
+    (existing.donor as Model<IDonorDocument>) ||
+    _User.discriminator<IDonorDocument>("donor", donorSchema);
+
+  _Organization =
+    (existing.organization as Model<IOrgDocument>) ||
+    _User.discriminator<IOrgDocument>("organization", orgSchema);
+}
+
+export function getUser() {
+  ensureModels();
+  return _User;
+}
+export function getDonor() {
+  ensureModels();
+  return _Donor;
+}
+export function getOrganization() {
+  ensureModels();
+  return _Organization;
+}
+
+// Re-export under original names for convenience (getter objects)
+// These are NOT evaluated at module load — only when a property is accessed.
+export const User = new Proxy({} as Model<IUserDocument>, {
+  get(_, prop, receiver) {
+    ensureModels();
+    const val = Reflect.get(_User, prop, _User);
+    return typeof val === "function" ? val.bind(_User) : val;
+  },
+});
+
+export const Donor = new Proxy({} as Model<IDonorDocument>, {
+  get(_, prop, receiver) {
+    ensureModels();
+    const val = Reflect.get(_Donor, prop, _Donor);
+    return typeof val === "function" ? val.bind(_Donor) : val;
+  },
+});
+
+export const Organization = new Proxy({} as Model<IOrgDocument>, {
+  get(_, prop, receiver) {
+    ensureModels();
+    const val = Reflect.get(_Organization, prop, _Organization);
+    return typeof val === "function" ? val.bind(_Organization) : val;
+  },
+});

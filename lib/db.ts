@@ -5,6 +5,11 @@ const MONGODB_URI =
 
 export async function connectDB() {
   if (mongoose.connection.readyState >= 1) return;
-  await mongoose.connect(MONGODB_URI);
-  console.log("MongoDB connected");
+  try {
+    await mongoose.connect(MONGODB_URI);
+    console.log("MongoDB connected");
+  } catch (error) {
+    console.error("MongoDB connection failed:", error);
+    throw new Error("Failed to connect to MongoDB");
+  }
 }

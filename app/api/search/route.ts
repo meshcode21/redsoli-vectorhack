@@ -52,7 +52,9 @@ export async function GET(request: NextRequest) {
 
     // Execute query — select only needed fields for performance
     const donors = await Donor.find(filter)
-      .select("name bloodType phone isAvailable lastDonationDate location")
+      .select(
+        "name email bloodType phone isAvailable lastDonationDate location",
+      )
       .limit(50)
       .lean();
 

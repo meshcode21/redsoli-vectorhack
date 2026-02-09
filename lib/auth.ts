@@ -5,6 +5,7 @@ import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
+  trustHost: true,
   providers: [
     Credentials({
       name: "Email & Password",
@@ -60,8 +61,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     /** Add user ID and role to the JWT token */
     async jwt({ token, user }) {
       if (user) {
-        token.id = user.id;
-        token.role = (user as { role: string }).role;
+        token.id = user.id as string;
+        token.role = user.role;
       }
       return token;
     },
@@ -69,8 +70,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     /** Expose user ID and role on the session object */
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.id as string;
-        (session.user as { role: string }).role = token.role as string;
+        session.user.id = token.id;
+        session.user.role = token.role;
       }
       return session;
     },

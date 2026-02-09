@@ -60,11 +60,12 @@ function LoginForm() {
       const res = await fetch("/api/auth/session");
       const session = await res.json();
 
-      if (session?.user?.role === "organization") {
-        router.push("/dashboard/org");
-      } else {
-        router.push("/dashboard/donor");
-      }
+      const dest =
+        session?.user?.role === "organization"
+          ? "/dashboard/org"
+          : "/dashboard/donor";
+
+      router.push(dest);
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -148,7 +149,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-red-50 to-white px-4">
+    <div className="flex min-h-screen items-center justify-center bg-linear-to-br from-red-50 to-white px-4">
       <Suspense
         fallback={<Loader2 className="h-8 w-8 animate-spin text-red-600" />}
       >
