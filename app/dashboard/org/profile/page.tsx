@@ -12,7 +12,6 @@ import {
   Star,
 } from "lucide-react";
 
-import DonorMapWrapper from "@/map/DonorMapWrapper";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -24,10 +23,7 @@ import {
 } from "@/components/ui/card";
 import { POKHARA_COORDS } from "@/lib/constants";
 import { useSession } from "next-auth/react";
-
-/* -----------------------------------
-   Types
------------------------------------ */
+import DonorMapWrapper from "@/mapComponents/DonorMapWrapper";
 
 interface OrgProfile {
   _id: string;
@@ -93,9 +89,9 @@ export default function OrgProfilePage() {
       })
     : "";
 
-  /* -----------------------------------
-     Loading State
-  ----------------------------------- */
+
+    //  Loading State
+
 
   if (loading) {
     return (
@@ -200,7 +196,7 @@ export default function OrgProfilePage() {
                       Want to reach more donors?
                     </p>
                     <p className="text-[11px] text-red-600 underline cursor-pointer">
-                      Buy Credits{" "}
+                      Buy Tokens{" "}
                     </p>
                   </div>
                 )}

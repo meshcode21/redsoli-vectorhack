@@ -14,7 +14,6 @@ import { useSession, signOut } from "next-auth/react";
 
 const publicLinks = [
   { href: "/", label: "Home" },
-  { href: "/search", label: "Find Blood" },
 ];
 
 export default function Navbar() {
@@ -28,10 +27,13 @@ export default function Navbar() {
   const navLinks = [
     ...publicLinks,
     ...(isAuthenticated && role === "organization"
-      ? [{ href: "/dashboard/org", label: "Dashboard" }]
+      ? [{ href: "/dashboard/org", label: "Find Donor" },
+        {href: "/dashboard/org/profile", label: "Profile"}
+      ]
       : []),
     ...(isAuthenticated && role === "donor"
-      ? [{ href: "/dashboard/donor", label: "My Profile" }]
+      ? [{ href: "/search", label: "Find Donor" },
+        { href: "/dashboard/donor", label: "Profile" }]
       : []),
   ];
 
@@ -48,7 +50,7 @@ export default function Navbar() {
 
         {/* Desktop nav */}
         <nav className="hidden items-center gap-6 md:flex">
-          {isAuthenticated &&
+          {
             navLinks.map((link) => (
               <Link
                 key={link.href}

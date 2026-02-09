@@ -4,11 +4,11 @@ import { Organization } from "@/models/User";
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     await connectDB();
-    const {id} = await params;
+    const { id } = await params;
 
     const org = await Organization.findById(id).select(
       "_id name orgName email phone address role isPremium createdAt location"

@@ -40,6 +40,7 @@ export default function DonorSearchForm() {
         setError(null);
 
         // --- VALIDATION LOGIC ---
+        // bloodGroup can be "all" or a specific type, both are valid
         if (!bloodGroup) {
             setError("Please select a blood group.");
             return;
@@ -85,6 +86,7 @@ export default function DonorSearchForm() {
                         className={`w-full appearance-none bg-gray-50 border rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-red-500 outline-none transition-all cursor-pointer ${error && !bloodGroup ? 'border-red-500' : 'border-gray-200'}`}
                     >
                         <option value="" disabled hidden>Select Blood Type</option>
+                        <option value="all">All Blood Types</option>
                         {BLOOD_TYPES.map((type) => (
                             <option key={type} value={type}>{type}</option>
                         ))}

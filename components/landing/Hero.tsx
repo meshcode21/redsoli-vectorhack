@@ -1,8 +1,13 @@
+"use client";
 import Link from "next/link";
-import { Droplets, ArrowRight } from "lucide-react";
+import { Droplets, ArrowRight, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSession } from "next-auth/react";
 
 export default function Hero() {
+  const { data: session, status } = useSession();
+  const isAuthenticated = status === "authenticated";
+
   return (
     <section className="relative overflow-hidden bg-linear-to-br from-red-50 via-white to-red-50">
       {/* Decorative background circles */}
@@ -20,7 +25,7 @@ export default function Hero() {
         <h1 className="max-w-4xl text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
           Saving Lives in{" "}
           <span className="bg-linear-to-r from-red-600 to-red-500 bg-clip-text text-transparent">
-            Pokhara
+            Nepal
           </span>
         </h1>
 
@@ -44,7 +49,7 @@ export default function Hero() {
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="text-lg">
-            <Link href="/dashboard/donor">Register as Donor</Link>
+            <Link href="/dashboard/donor">{isAuthenticated ? "View Profile" : "Login"}</Link>
           </Button>
         </div>
 

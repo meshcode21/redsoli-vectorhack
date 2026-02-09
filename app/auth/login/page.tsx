@@ -116,7 +116,7 @@ function LoginForm() {
           </div>
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-3">
+        <CardFooter className="flex flex-col gap-3 mt-4">
           <Button
             type="submit"
             className="w-full bg-red-600 hover:bg-red-700"
