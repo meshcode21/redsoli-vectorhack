@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/select";
 import { Droplet, Loader2 } from "lucide-react";
 import { BLOOD_TYPES, POKHARA_COORDS } from "@/lib/constants";
+import { Navigation } from "lucide-react";
 
 function DonorForm() {
   const router = useRouter();
@@ -41,10 +42,23 @@ function DonorForm() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [bloodType, setBloodType] = useState("");
+  const [isLocating, setIsLocating] = useState(false);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
+    null,
+  );
+  const [locationError, setLocationError] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+
+    if (!coords) {
+      setLocationError(true);
+      setError("Please set your current location before registering.");
+      return;
+    }
+
+    setLocationError(false);
     setLoading(true);
 
     try {
@@ -57,7 +71,7 @@ function DonorForm() {
           password,
           phone,
           bloodType,
-          location: { lat: POKHARA_COORDS.lat, lng: POKHARA_COORDS.lng },
+          location: coords,
         }),
       });
 
@@ -87,6 +101,27 @@ function DonorForm() {
       setLoading(false);
     }
   }
+
+  const handleGeolocation = () => {
+    setError(""); // Clear errors when trying to locate
+    if (!navigator.geolocation) return alert("Geolocation not supported");
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setCoords({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+        setIsLocating(false);
+        setLocationError(false);
+      },
+      (error) => {
+        setIsLocating(false);
+        setError("Please allow location access to find donors near you.");
+      },
+    );
+  };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -160,10 +195,35 @@ function DonorForm() {
         </Select>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        📍 Location will default to Pokhara center. You can update it later on
-        your profile.
-      </p>
+      {/* 3. Current Location Button */}
+      <div className="space-y-1">
+        <Label>Set Your Current Location <span className="text-red-500">*</span></Label>
+      <button
+        type="button"
+        onClick={handleGeolocation}
+        disabled={isLocating}
+        className={`w-full flex items-center justify-center gap-2 py-2 px-3 border-2 border-dashed rounded-xl transition-all font-semibold ${
+          coords
+            ? "border-green-500 text-green-600 bg-green-50"
+            : locationError
+              ? "border-red-500 text-red-600 bg-red-50"
+              : "border-gray-200 text-gray-500 hover:border-red-300 hover:text-red-600"
+        }`}
+      >
+        {isLocating ? (
+          <Loader2 size={18} className="animate-spin" />
+        ) : (
+          <Navigation size={18} />
+        )}
+        <span>
+          {isLocating
+            ? "Locating..."
+            : coords
+              ? "Location Captured ✓"
+              : "Use My Current Location"}
+        </span>
+      </button>
+      </div>
 
       <Button
         type="submit"

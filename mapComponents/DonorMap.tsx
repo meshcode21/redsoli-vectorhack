@@ -158,7 +158,7 @@ export default function DonorMap({
       {/* Donor markers */}
       {donors.map((donor) => (
         <Marker
-          key={donor.id}
+          key={donor._id}
           position={[
             donor.location.coordinates[1], // lat
             donor.location.coordinates[0], // lng
@@ -174,6 +174,7 @@ export default function DonorMap({
                 </span>
               </p>
               <p className="text-sm text-gray-500">{donor.phone}</p>
+              <p className="text-sm text-gray-500">{donor.email}</p>
             </div>
           </Popup>
         </Marker>

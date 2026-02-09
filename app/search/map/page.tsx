@@ -16,8 +16,9 @@ const DonorMap = dynamic(() => import('@/mapComponents/DonorMapWrapper'), {
 // dummy data for testing the map UI — in production this comes from the search API
 const DUMMY_DONORS: Donor[] = [
   { 
-    id: 1, 
-    name: "John Doe", 
+    _id: "1a", 
+    name: "John Doe",
+    email: "sjdf@sdf.d",
     bloodType: "A+", 
     phone: "9800000001", 
     isAvailable: true, 
@@ -25,26 +26,25 @@ const DUMMY_DONORS: Donor[] = [
     location: { type: "Point", coordinates: [83.990, 28.215] } 
   },
   { 
-    id: 2, 
-    name: "Sarah Smith", 
+    _id: "2", 
+    name: "Sarah Smith",
+    email: "sjdf@sdf.d", 
     bloodType: "B+", 
     phone: "9800000002", 
     isAvailable: true, 
     location: { type: "Point", coordinates: [83.980, 28.200] } 
   },
   { 
-    id: 3, 
+    _id: "3", 
     name: "Mike Ross", 
     bloodType: "O-", 
-    phone: "9800000003", 
+    phone: "9800000003",
+    email: "sjdf@sdf.d", 
     isAvailable: false, 
     lastDonationDate: "2024-01-15",
     location: { type: "Point", coordinates: [83.975, 28.220] } 
   },
 ];
-
-// --------------------------------
-
 
 export default function MapPage() {
   const searchParams = useSearchParams();

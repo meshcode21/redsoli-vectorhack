@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { POKHARA_COORDS } from "@/lib/constants";
+import { getPlaceName } from "@/lib/geo";
 
 interface DonorProfile {
   _id: string;
@@ -36,6 +37,7 @@ export default function DonorProfilePage() {
   const [isAvailable, setIsAvailable] = useState(true);
   const [loading, setLoading] = useState(true);
   const [toggling, setToggling] = useState(false);
+  const [placeName, setPlaceName] = useState("Loading location...");
 
   const fetchProfile = useCallback(async () => {
     if (!session?.user?.id) return;
@@ -83,6 +85,11 @@ export default function DonorProfilePage() {
   const donorLocation = donor?.location?.coordinates
     ? { lat: donor.location.coordinates[1], lng: donor.location.coordinates[0] }
     : POKHARA_COORDS;
+
+  // Fetch place name when donor location is available
+  useEffect(() => {
+    getPlaceName(donorLocation.lat, donorLocation.lng).then(setPlaceName);
+  }, [donorLocation.lat, donorLocation.lng]);
 
   if (loading) {
     return (
@@ -171,7 +178,7 @@ export default function DonorProfilePage() {
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     <MapPin className="h-4 w-4 text-muted-foreground" />
-                    <span>Pokhara, Nepal</span>
+                    <span>{placeName}</span>
                   </div>
                 </div>
 
