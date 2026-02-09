@@ -5,7 +5,7 @@ import { MapContainer, TileLayer, Marker, Popup, Circle } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { POKHARA_COORDS } from "@/lib/constants";
-import type { SearchResult } from "@/types";
+import type { Donor } from "@/types";
 
 // Fix Leaflet default icon paths (broken by bundlers)
 const fixLeafletIcons = () => {
@@ -34,7 +34,7 @@ interface DonorMapProps {
   /** Zoom level — default 13 */
   zoom?: number;
   /** List of donors to display as markers */
-  donors?: SearchResult[];
+  donors?: Donor[];
   /** Search radius in meters (draws a circle) */
   radius?: number;
   /** Hospital/search center position */

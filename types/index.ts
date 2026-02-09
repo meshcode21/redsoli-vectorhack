@@ -47,7 +47,7 @@ export interface SearchParams {
 }
 
 // Single donor result returned from the search API
-export interface SearchResult {
+export interface Donor {
   _id: string;
   name: string;
   email: string;
@@ -60,7 +60,7 @@ export interface SearchResult {
 
 // Search API response shape
 export interface SearchResponse {
-  donors: SearchResult[];
+  donors: Donor[];
   count: number;
 }
 

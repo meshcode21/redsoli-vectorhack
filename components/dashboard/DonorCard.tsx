@@ -4,13 +4,13 @@ import { Phone, Clock, Droplets } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { SearchResult } from "@/types";
+import type { Donor } from "@/types";
 
 interface DonorCardProps {
-  donor: SearchResult;
+  donor: Donor;
   /** If true, show the contact button (hidden for guest view) */
   showContact?: boolean;
-  onContact?: (donor: SearchResult) => void;
+  onContact?: (donor: Donor) => void;
 }
 
 export default function DonorCard({
@@ -30,10 +30,7 @@ export default function DonorCard({
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base">{donor.name}</CardTitle>
-          <Badge
-            variant="secondary"
-            className="bg-red-100 text-red-700"
-          >
+          <Badge variant="secondary" className="bg-red-100 text-red-700">
             <Droplets className="mr-1 h-3 w-3" />
             {donor.bloodType}
           </Badge>

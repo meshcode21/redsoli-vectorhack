@@ -16,14 +16,14 @@ import DonorMapWrapper from "@/map/DonorMapWrapper";
 import DonorList from "@/components/dashboard/DonorList";
 import Navbar from "@/components/layout/Navbar";
 import { BLOOD_TYPES, POKHARA_COORDS, DEFAULT_RADIUS } from "@/lib/constants";
-import type { SearchResult, SearchResponse } from "@/types";
+import type { Donor, SearchResponse } from "@/types";
 
 function SearchContent() {
   const searchParams = useSearchParams();
   const urlBloodType = searchParams.get("bloodType") || "";
 
   const [bloodType, setBloodType] = useState(urlBloodType);
-  const [donors, setDonors] = useState<SearchResult[]>([]);
+  const [donors, setDonors] = useState<Donor[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { SearchResult } from "@/types";
+import type { Donor } from "@/types";
 
 // Dynamically import DonorMap — no server-side rendering
 const DonorMap = dynamic(() => import("@/map/DonorMap"), {
@@ -19,7 +19,7 @@ const DonorMap = dynamic(() => import("@/map/DonorMap"), {
 interface DonorMapWrapperProps {
   center?: { lat: number; lng: number };
   zoom?: number;
-  donors?: SearchResult[];
+  donors?: Donor[];
   radius?: number;
   hospitalPosition?: { lat: number; lng: number };
 }

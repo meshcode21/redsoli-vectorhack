@@ -8,7 +8,7 @@ import SearchPanel from "@/components/dashboard/SearchPanel";
 import DonorList from "@/components/dashboard/DonorList";
 import DonorMapWrapper from "@/map/DonorMapWrapper";
 import { POKHARA_COORDS, DEFAULT_RADIUS } from "@/lib/constants";
-import type { SearchResult, SearchResponse } from "@/types";
+import type { Donor, SearchResponse } from "@/types";
 
 export default function OrgDashboardPage() {
   const { data: session } = useSession();
@@ -16,7 +16,7 @@ export default function OrgDashboardPage() {
   // Search state
   const [bloodType, setBloodType] = useState("");
   const [radius, setRadius] = useState(DEFAULT_RADIUS);
-  const [donors, setDonors] = useState<SearchResult[]>([]);
+  const [donors, setDonors] = useState<Donor[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
@@ -90,7 +90,7 @@ export default function OrgDashboardPage() {
 
   /** Handle contacting a donor — sends an email alert */
   const handleContact = useCallback(
-    async (donor: SearchResult) => {
+    async (donor: Donor) => {
       try {
         const res = await fetch("/api/alert", {
           method: "POST",
