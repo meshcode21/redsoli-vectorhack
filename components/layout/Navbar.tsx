@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Droplets, Menu } from "lucide-react";
+import { Droplets, Menu, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -10,19 +10,33 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { useState } from "react";
+import { useSession, signOut } from "next-auth/react";
 
-const navLinks = [
+const publicLinks = [
   { href: "/", label: "Home" },
   { href: "/search", label: "Find Blood" },
-  { href: "/dashboard/org", label: "Hospital Dashboard" },
-  { href: "/dashboard/donor", label: "Donor Profile" },
 ];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const { data: session, status } = useSession();
+
+  const isAuthenticated = status === "authenticated";
+  const role = session?.user?.role;
+
+  // Build nav links based on auth state
+  const navLinks = [
+    ...publicLinks,
+    ...(isAuthenticated && role === "organization"
+      ? [{ href: "/dashboard/org", label: "Dashboard" }]
+      : []),
+    ...(isAuthenticated && role === "donor"
+      ? [{ href: "/dashboard/donor", label: "My Profile" }]
+      : []),
+  ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
@@ -45,15 +59,38 @@ export default function Navbar() {
           ))}
         </nav>
 
-        {/* Desktop CTA */}
-        <div className="hidden md:block">
-          <Button
-            asChild
-            variant="default"
-            className="bg-red-600 hover:bg-red-700"
-          >
-            <Link href="/search">Find Blood Now</Link>
-          </Button>
+        {/* Desktop right section */}
+        <div className="hidden items-center gap-3 md:flex">
+          {isAuthenticated ? (
+            <>
+              <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <User className="h-4 w-4" />
+                {session.user?.name}
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => signOut({ callbackUrl: "/" })}
+                className="gap-1.5 text-muted-foreground hover:text-foreground"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/auth/login">Sign in</Link>
+              </Button>
+              <Button
+                asChild
+                variant="default"
+                className="bg-red-600 hover:bg-red-700"
+              >
+                <Link href="/auth/register">Register</Link>
+              </Button>
+            </>
+          )}
         </div>
 
         {/* Mobile menu */}
@@ -63,7 +100,7 @@ export default function Navbar() {
               <Menu className="h-5 w-5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="w-[280px]">
+          <SheetContent side="right" className="w-70">
             <SheetTitle className="flex items-center gap-2">
               <Droplets className="h-5 w-5 text-red-600" />
               Redsoil
@@ -79,11 +116,41 @@ export default function Navbar() {
                   {link.label}
                 </Link>
               ))}
-              <Button asChild className="mt-4 bg-red-600 hover:bg-red-700">
-                <Link href="/search" onClick={() => setOpen(false)}>
-                  Find Blood Now
-                </Link>
-              </Button>
+
+              {isAuthenticated ? (
+                <>
+                  <div className="border-t pt-4 text-sm text-muted-foreground">
+                    Signed in as {session.user?.name}
+                  </div>
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      setOpen(false);
+                      signOut({ callbackUrl: "/" });
+                    }}
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href="/auth/login" onClick={() => setOpen(false)}>
+                      Sign in
+                    </Link>
+                  </Button>
+                  <Button
+                    asChild
+                    className="w-full bg-red-600 hover:bg-red-700"
+                  >
+                    <Link href="/auth/register" onClick={() => setOpen(false)}>
+                      Register
+                    </Link>
+                  </Button>
+                </>
+              )}
             </nav>
           </SheetContent>
         </Sheet>

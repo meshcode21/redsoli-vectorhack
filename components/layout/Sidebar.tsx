@@ -22,8 +22,8 @@ const sidebarLinks = [
     hash: "#search",
   },
   { href: "/dashboard/donor", label: "Donor Profile", icon: User },
-  { href: "#", label: "Alerts", icon: Bell },
-  { href: "#", label: "Settings", icon: Settings },
+  { href: "#", label: "Alerts (Soon)", icon: Bell },
+  { href: "#", label: "Settings (Soon)", icon: Settings },
 ];
 
 export default function Sidebar() {

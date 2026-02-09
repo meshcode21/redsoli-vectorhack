@@ -32,7 +32,7 @@ export default function DonorCard({
           <CardTitle className="text-base">{donor.name}</CardTitle>
           <Badge
             variant="secondary"
-            className="bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+            className="bg-red-100 text-red-700"
           >
             <Droplets className="mr-1 h-3 w-3" />
             {donor.bloodType}

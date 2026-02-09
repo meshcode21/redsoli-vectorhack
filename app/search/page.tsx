@@ -82,7 +82,7 @@ function SearchContent() {
       </div>
 
       {/* Search controls */}
-      <div className="flex items-end gap-3">
+      <div className="relative z-20 flex items-end gap-3">
         <div className="flex-1 max-w-xs">
           <label className="mb-1.5 block text-sm font-medium">Blood Type</label>
           <Select value={bloodType} onValueChange={setBloodType}>

@@ -1,10 +1,10 @@
-// Pohkara coordinates
+// Pokhara coordinates
 export const POKHARA_COORDS = {
   lat: 28.2096,
   lng: 83.9856,
 } as const;
 
-// All valid blood types 
+// All valid blood types
 export const BLOOD_TYPES = [
   "A+",
   "A-",

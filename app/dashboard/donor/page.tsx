@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { Droplets, MapPin, Phone, Mail, Calendar } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import { useSession } from "next-auth/react";
+import { Droplets, MapPin, Phone, Mail, Loader2 } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import DonorMapWrapper from "@/map/DonorMapWrapper";
 import { Switch } from "@/components/ui/switch";
@@ -16,29 +17,94 @@ import {
 } from "@/components/ui/card";
 import { POKHARA_COORDS } from "@/lib/constants";
 
-// Mock donor data — in production this comes from auth session + DB
-const MOCK_DONOR = {
-  name: "Ram Bahadur Gurung",
-  email: "ram.gurung@example.com",
-  phone: "+977-9841000001",
-  bloodType: "O+" as const,
-  isAvailable: true,
-  lastDonationDate: "2025-11-15",
-  location: { lat: 28.212, lng: 83.987 },
-};
+interface DonorProfile {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string;
+  bloodType: string;
+  isAvailable: boolean;
+  location?: {
+    type: string;
+    coordinates: [number, number]; // [lng, lat]
+  };
+}
 
 export default function DonorProfilePage() {
-  const [isAvailable, setIsAvailable] = useState(MOCK_DONOR.isAvailable);
+  const { data: session } = useSession();
+  const [donor, setDonor] = useState<DonorProfile | null>(null);
+  const [isAvailable, setIsAvailable] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [toggling, setToggling] = useState(false);
 
-  const daysSinceLastDonation = Math.floor(
-    (Date.now() - new Date(MOCK_DONOR.lastDonationDate).getTime()) /
-      (1000 * 60 * 60 * 24),
-  );
+  const fetchProfile = useCallback(async () => {
+    if (!session?.user?.id) return;
+    try {
+      const res = await fetch(`/api/donors/${session.user.id}`);
+      if (res.ok) {
+        const data = await res.json();
+        setDonor(data.donor);
+        setIsAvailable(data.donor.isAvailable);
+      }
+    } catch (err) {
+      console.error("Failed to load profile:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    fetchProfile();
+  }, [fetchProfile]);
 
   const handleToggle = async (checked: boolean) => {
+    if (!session?.user?.id) return;
+    setToggling(true);
     setIsAvailable(checked);
-    // TODO: PATCH /api/donors/:id/availability when auth is implemented
+
+    try {
+      const res = await fetch(`/api/donors/${session.user.id}/availability`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isAvailable: checked }),
+      });
+
+      if (!res.ok) {
+        // Revert on failure
+        setIsAvailable(!checked);
+      }
+    } catch {
+      setIsAvailable(!checked);
+    } finally {
+      setToggling(false);
+    }
   };
+
+  const donorLocation = donor?.location?.coordinates
+    ? { lat: donor.location.coordinates[1], lng: donor.location.coordinates[0] }
+    : POKHARA_COORDS;
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen flex-col">
+        <Navbar />
+        <div className="flex flex-1 items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-red-600" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!donor) {
+    return (
+      <div className="flex min-h-screen flex-col">
+        <Navbar />
+        <div className="flex flex-1 items-center justify-center text-muted-foreground">
+          Could not load your profile.
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -62,14 +128,14 @@ export default function DonorProfilePage() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle>{MOCK_DONOR.name}</CardTitle>
+                    <CardTitle>{donor.name}</CardTitle>
                     <CardDescription>Blood Donor</CardDescription>
                   </div>
                   <Badge
                     variant="secondary"
                     className="bg-red-100 text-red-700 text-lg px-3 py-1"
                   >
-                    {MOCK_DONOR.bloodType}
+                    {donor.bloodType}
                   </Badge>
                 </div>
               </CardHeader>
@@ -87,6 +153,7 @@ export default function DonorProfilePage() {
                   <Switch
                     checked={isAvailable}
                     onCheckedChange={handleToggle}
+                    disabled={toggling}
                   />
                 </div>
 
@@ -96,22 +163,15 @@ export default function DonorProfilePage() {
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 text-sm">
                     <Mail className="h-4 w-4 text-muted-foreground" />
-                    <span>{MOCK_DONOR.email}</span>
+                    <span>{donor.email}</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     <Phone className="h-4 w-4 text-muted-foreground" />
-                    <span>{MOCK_DONOR.phone}</span>
+                    <span>{donor.phone}</span>
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     <MapPin className="h-4 w-4 text-muted-foreground" />
                     <span>Pokhara, Nepal</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm">
-                    <Calendar className="h-4 w-4 text-muted-foreground" />
-                    <span>
-                      Last donated {daysSinceLastDonation} days ago (
-                      {MOCK_DONOR.lastDonationDate})
-                    </span>
                   </div>
                 </div>
 
@@ -119,8 +179,8 @@ export default function DonorProfilePage() {
                 <div
                   className={`rounded-lg p-3 text-center text-sm font-medium ${
                     isAvailable
-                      ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                      : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400"
+                      ? "bg-green-100 text-green-700"
+                      : "bg-yellow-100 text-yellow-700"
                   }`}
                 >
                   {isAvailable
@@ -139,11 +199,11 @@ export default function DonorProfilePage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="h-[350px] overflow-hidden rounded-lg">
+                <div className="h-87.5 overflow-hidden rounded-lg">
                   <DonorMapWrapper
-                    center={MOCK_DONOR.location}
+                    center={donorLocation}
                     zoom={15}
-                    hospitalPosition={MOCK_DONOR.location}
+                    hospitalPosition={donorLocation}
                   />
                 </div>
               </CardContent>

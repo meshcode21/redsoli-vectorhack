@@ -7,7 +7,7 @@ import type { SearchResult } from "@/types";
 const DonorMap = dynamic(() => import("@/map/DonorMap"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[400px] w-full items-center justify-center rounded-lg bg-muted">
+    <div className="flex h-100 w-full items-center justify-center rounded-lg bg-muted">
       <div className="text-center">
         <div className="mx-auto mb-2 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
         <p className="text-sm text-muted-foreground">Loading map...</p>

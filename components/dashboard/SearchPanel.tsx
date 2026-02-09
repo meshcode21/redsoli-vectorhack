@@ -32,7 +32,7 @@ export default function SearchPanel({
   return (
     <div className="flex flex-wrap items-end gap-4 rounded-lg border bg-card p-4">
       {/* Blood Type Selector */}
-      <div className="flex-1 min-w-[150px]">
+      <div className="flex-1 min-w-37.5">
         <label className="mb-1.5 block text-sm font-medium">Blood Type</label>
         <Select value={bloodType} onValueChange={(v) => onBloodTypeChange(v)}>
           <SelectTrigger className="w-full">
@@ -50,7 +50,7 @@ export default function SearchPanel({
       </div>
 
       {/* Radius Slider */}
-      <div className="flex-1 min-w-[200px]">
+      <div className="flex-1 min-w-50">
         <label className="mb-1.5 block text-sm font-medium">
           Radius:{" "}
           <span className="text-red-600 font-bold">{radius / 1000} km</span>

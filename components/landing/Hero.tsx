@@ -4,14 +4,14 @@ import { Button } from "@/components/ui/button";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-red-50 via-white to-red-50 dark:from-red-950/20 dark:via-background dark:to-red-950/20">
+    <section className="relative overflow-hidden bg-linear-to-br from-red-50 via-white to-red-50">
       {/* Decorative background circles */}
-      <div className="pointer-events-none absolute -left-40 -top-40 h-80 w-80 rounded-full bg-red-200/30 blur-3xl dark:bg-red-900/20" />
-      <div className="pointer-events-none absolute -bottom-40 -right-40 h-80 w-80 rounded-full bg-red-200/30 blur-3xl dark:bg-red-900/20" />
+      <div className="pointer-events-none absolute -left-40 -top-40 h-80 w-80 rounded-full bg-red-200/30 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -right-40 h-80 w-80 rounded-full bg-red-200/30 blur-3xl" />
 
       <div className="relative mx-auto flex max-w-7xl flex-col items-center px-4 py-24 text-center md:py-32 lg:py-40">
         {/* Badge */}
-        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-red-200 bg-white/80 px-4 py-1.5 text-sm font-medium text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-400">
+        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-red-200 bg-white/80 px-4 py-1.5 text-sm font-medium text-red-700">
           <Droplets className="h-4 w-4" />
           Blood Donation Platform — Pokhara, Nepal
         </div>
@@ -19,7 +19,7 @@ export default function Hero() {
         {/* Headline */}
         <h1 className="max-w-4xl text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
           Saving Lives in{" "}
-          <span className="bg-gradient-to-r from-red-600 to-red-500 bg-clip-text text-transparent">
+          <span className="bg-linear-to-r from-red-600 to-red-500 bg-clip-text text-transparent">
             Pokhara
           </span>
         </h1>

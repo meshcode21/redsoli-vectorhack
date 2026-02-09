@@ -52,7 +52,7 @@ export default function DonorList({
       <p className="mb-3 text-sm font-medium text-muted-foreground">
         {donors.length} donor{donors.length !== 1 ? "s" : ""} found
       </p>
-      <ScrollArea className="h-[500px] pr-2">
+      <ScrollArea className="h-125 pr-2">
         <div className="space-y-3">
           {donors.map((donor) => (
             <DonorCard
