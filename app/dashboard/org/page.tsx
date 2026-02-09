@@ -4,7 +4,7 @@ import { useState, useCallback } from "react";
 import { Droplets } from "lucide-react";
 import SearchPanel from "@/components/dashboard/SearchPanel";
 import DonorList from "@/components/dashboard/DonorList";
-import DonorMapWrapper from "@/map/DonorMapWrapper";
+import DonorMapWrapper from "@/mapComponents/DonorMapWrapper";
 import { POKHARA_COORDS, DEFAULT_RADIUS } from "@/lib/constants";
 import type { SearchResult, SearchResponse } from "@/types";
 

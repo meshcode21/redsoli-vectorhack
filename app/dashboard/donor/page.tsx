@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Droplets, MapPin, Phone, Mail, Calendar } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
-import DonorMapWrapper from "@/map/DonorMapWrapper";
+import DonorMapWrapper from "@/mapComponents/DonorMapWrapper";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";

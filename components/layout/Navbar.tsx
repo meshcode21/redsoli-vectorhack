@@ -13,7 +13,7 @@ import { useState } from "react";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/search", label: "Find Blood" },
+  { href: "/search", label: "Find Donors" },
   { href: "/dashboard/org", label: "Hospital Dashboard" },
   { href: "/dashboard/donor", label: "Donor Profile" },
 ];
@@ -52,7 +52,7 @@ export default function Navbar() {
             variant="default"
             className="bg-red-600 hover:bg-red-700"
           >
-            <Link href="/search">Find Blood Now</Link>
+            <Link href="/search">Find Donors Now</Link>
           </Button>
         </div>
 
@@ -81,7 +81,7 @@ export default function Navbar() {
               ))}
               <Button asChild className="mt-4 bg-red-600 hover:bg-red-700">
                 <Link href="/search" onClick={() => setOpen(false)}>
-                  Find Blood Now
+                  Find Donors Now
                 </Link>
               </Button>
             </nav>

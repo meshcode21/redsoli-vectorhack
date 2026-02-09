@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import type { SearchResult } from "@/types";
 
 // Dynamically import DonorMap — no server-side rendering
-const DonorMap = dynamic(() => import("@/map/DonorMap"), {
+const DonorMap = dynamic(() => import("@/mapComponents/DonorMap"), {
   ssr: false,
   loading: () => (
     <div className="flex h-[400px] w-full items-center justify-center rounded-lg bg-muted">

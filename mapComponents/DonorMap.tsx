@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { MapContainer, TileLayer, Marker, Popup, Circle } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { POKHARA_COORDS } from "@/lib/constants";
@@ -41,6 +41,52 @@ interface DonorMapProps {
   hospitalPosition?: { lat: number; lng: number };
 }
 
+
+interface MapProps {
+  center: [number, number];
+  radiusKm: number;
+}
+
+// Internal controller to handle the "Zoom to Fit" logic
+function ChangeView({ center, radius }: DonorMapProps) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (!center || center.lat === 0 || !radius) return;
+
+    // Use requestAnimationFrame or a small timeout to ensure the map 
+    // container has dimensions in the DOM before calculating bounds.
+    const timer = setTimeout(() => {
+      try {
+        map.invalidateSize();
+
+        // FIX: Use map.containerPointToLatLng logic by ensuring 
+        // the circle is linked to the map instance for bounds calculation
+        const circle = L.circle(center, { radius: radius * 1000 }).addTo(map);
+        const bounds = circle.getBounds();
+        
+        // Remove the temporary circle used for calculation immediately
+        circle.remove();
+
+        if (bounds.isValid()) {
+          map.fitBounds(bounds, {
+            padding: [0, 0],
+            // animate: true,
+            duration: 1.5,
+          });
+        }
+      } catch (e) {
+        console.error("Manual fallback to setView:", e);
+        map.setView(center, 13);
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [center, radius, map]);
+
+  return null;
+}
+
 export default function DonorMap({
   center = POKHARA_COORDS,
   zoom = 13,
@@ -71,6 +117,9 @@ export default function DonorMap({
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
+      {/* ChangeView controller */}
+      <ChangeView center={center} radius={radius ? radius  : undefined} />
+
       {/* Hospital / Search center marker */}
       <Marker position={hospitalPos} icon={hospitalIcon}>
         <Popup>
@@ -84,7 +133,7 @@ export default function DonorMap({
       {radius && (
         <Circle
           center={hospitalPos}
-          radius={radius}
+          radius={radius*1000}
           pathOptions={{
             color: "#dc2626",
             fillColor: "#dc2626",
@@ -117,6 +166,7 @@ export default function DonorMap({
           </Popup>
         </Marker>
       ))}
+
     </MapContainer>
   );
 }
