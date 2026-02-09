@@ -1,14 +1,13 @@
 import nodemailer from "nodemailer";
 
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || "smtp.ethereal.email",
-  port: Number(process.env.SMTP_PORT) || 587,
-  secure: false,
+    host: "smtp-relay.brevo.com",
+  port: 587,
+  secure: false, // true for 465, false for other ports
   auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
+    user:process.env.SMTP_USER,
+    pass:process.env.SMTP_PASS,
+}})
 
 interface AlertEmailParams {
   to: string;
@@ -37,7 +36,7 @@ export async function sendAlertEmail({
         : "ℹ️ Normal";
 
   const info = await transporter.sendMail({
-    from: `"Redsoil Blood Bank" <${process.env.ALERT_FROM_EMAIL || "alerts@redsoil.np"}>`,
+    from: `"Readsoil Bank Reservoir" <${process.env.SENDER_EMAIL}>`,
     to,
     subject: `${urgencyLabel} — Blood Donation Request (${bloodType})`,
     html: `
