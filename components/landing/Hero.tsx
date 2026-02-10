@@ -62,7 +62,7 @@ export default function Hero() {
                   href={
                     session?.user?.role === "organization"
                       ? "dashboard/org/profile"
-                      : "dashboard/donor/profile"
+                      : "dashboard/donor"
                   }
                   className="flex items-center">
 

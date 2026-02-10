@@ -7,7 +7,7 @@ import { BLOOD_TYPES } from '@/lib/constants';
 export default function DonorSearchForm() {
     const router = useRouter();
     const pathname = usePathname();
-    const [radius, setRadius] = useState(0);
+    const [radius, setRadius] = useState(5); // default radius in km
     const [selectedBloodTypes, setSelectedBloodTypes] = useState<string[]>([]);
     const [isLocating, setIsLocating] = useState(false);
     const [coords, setCoords] = useState<{ lat: number, lng: number } | null>(null);

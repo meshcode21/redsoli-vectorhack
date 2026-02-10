@@ -141,9 +141,10 @@ export default function MapPage() {
         if (bloodType) params.set("bloodType", bloodType);
 
         const url = `/api/search?${params.toString()}`;
-        console.log("Fetching URL:", url);
+        // console.log("Fetching URL:", url);
 
         const res = await fetch(url);
+        
         if (res.ok) {
           const data = await res.json();
           if (data.donors && Array.isArray(data.donors)) {
