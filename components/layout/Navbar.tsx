@@ -42,7 +42,13 @@ export default function Navbar() {
 
   // Check if a link is active
   const isActive = (href: string) => {
-    return pathname === href || pathname.startsWith(href + "/");
+    if (pathname === href) return true;
+    // Only use startsWith for known parent routes with child pages
+    const parentRoutes = ["/search"];
+    if (parentRoutes.includes(href) && pathname.startsWith(href + "/")) {
+      return true;
+    }
+    return false;
   };
 
   return (
