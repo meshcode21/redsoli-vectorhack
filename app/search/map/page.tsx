@@ -7,6 +7,7 @@ import { Search, MapPin, Loader2, Phone, Mail } from "lucide-react";
 import { BLOOD_TYPES } from "@/lib/constants";
 import { calculateDistance, getPlaceName } from "@/lib/geo";
 import { toast } from "sonner";
+import { useSession } from "next-auth/react";
 import type { Donor } from "@/types";
 // import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
@@ -29,15 +30,16 @@ interface DonorWithDistance {
 
 export default function MapPage() {
   const searchParams = useSearchParams();
+  const { data: session, status } = useSession();
+  const isAuthenticated = status === "authenticated";
 
   // Get initial values from URL params
   const initialLat = parseFloat(searchParams.get("lat") || "0");
   const initialLng = parseFloat(searchParams.get("lng") || "0");
-  // Pre-selected blood types come from the landing form:
+  // Pre-selected blood types come from URL params:
   // - ?bloodTypes=A+,O- (comma-separated, multi-select)
-  // - or legacy ?bloodType=A+ (single)
+  // - ?bloodTypes=A+ (single selection)
   const bloodTypesParam = searchParams.get("bloodTypes") || "";
-  const bloodTypeParam = searchParams.get("bloodType") || "";
 
   const initialSelectedBloodTypes: string[] = bloodTypesParam
     ? bloodTypesParam
@@ -46,11 +48,7 @@ export default function MapPage() {
         .filter((t) =>
           BLOOD_TYPES.includes(t as (typeof BLOOD_TYPES)[number]),
         )
-    : bloodTypeParam &&
-        bloodTypeParam !== "all" &&
-        BLOOD_TYPES.includes(bloodTypeParam as (typeof BLOOD_TYPES)[number])
-      ? [bloodTypeParam]
-      : [];
+    : [];
   const initialRadius = parseInt(searchParams.get("radius") || "10");
 
   // Location state
@@ -141,9 +139,11 @@ export default function MapPage() {
           radius: (radius * 1000).toString(), // convert km to meters
         });
         if (bloodType) params.set("bloodType", bloodType);
-        else console.log("params: " + params);
 
-        const res = await fetch(`/api/search?${params}`);
+        const url = `/api/search?${params.toString()}`;
+        console.log("Fetching URL:", url);
+
+        const res = await fetch(url);
         if (res.ok) {
           const data = await res.json();
           if (data.donors && Array.isArray(data.donors)) {
@@ -160,8 +160,10 @@ export default function MapPage() {
             );
           }
         } else {
+          const errorText = await res.text();
           console.error(
             `API error: ${res.status} ${res.statusText} for bloodType: ${bloodType}`,
+            errorText,
           );
         }
       }
@@ -319,11 +321,17 @@ export default function MapPage() {
                                 </p>
                               </div>
                               <Badge className="bg-transparent">
-                                <CallButton donorId={donor._id} donorName={donor.name} />
+                                {isAuthenticated ? (
+                                  <CallButton donorId={donor._id} donorName={donor.name} />
+                                ) : (
+                                  <a href="/auth/login" className="text-xs font-semibold text-blue-600 hover:text-blue-700 underline">
+                                    Login to Call
+                                  </a>
+                                )}
                               </Badge>
                             </div>
 
-                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                            {/* <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
                               <span className="inline-flex items-center gap-1 text-[11px] text-gray-700">
                                 <Phone className="h-3 w-3 text-gray-500" />
                                 <span>{donor.phone}</span>
@@ -332,9 +340,9 @@ export default function MapPage() {
                                 <Mail className="h-3 w-3 text-gray-500" />
                                 <span className="truncate">{donor.email}</span>
                               </span>
-                            </div>
+                            </div> */}
                           </div>
-                        </div>
+                        </div> 
                       </Card>
                     </div>
                   ))}
