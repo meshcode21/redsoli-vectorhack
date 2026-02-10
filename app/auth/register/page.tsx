@@ -29,7 +29,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Droplet, Loader2 } from "lucide-react";
-import { BLOOD_TYPES, POKHARA_COORDS } from "@/lib/constants";
+import { BLOOD_TYPES } from "@/lib/constants";
 import { Navigation } from "lucide-react";
 import { getPlaceName } from "@/lib/geo";
 
