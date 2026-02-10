@@ -129,16 +129,28 @@ export default function MapPage() {
           radius: (radius * 1000).toString(), // convert km to meters
         });
         if (bloodType) params.set("bloodType", bloodType);
+        else console.log("params: "+params);
 
         const res = await fetch(`/api/search?${params}`);
         if (res.ok) {
           const data = await res.json();
-          for (const donor of data.donors) {
-            if (!seenIds.has(donor._id)) {
-              seenIds.add(donor._id);
-              allDonors.push(donor);
+          if (data.donors && Array.isArray(data.donors)) {
+            for (const donor of data.donors) {
+              if (donor._id && !seenIds.has(donor._id)) {
+                seenIds.add(donor._id);
+                allDonors.push(donor);
+              }
             }
+          } else {
+            console.warn(
+              "Invalid API response: missing or invalid donors array",
+              data,
+            );
           }
+        } else {
+          console.error(
+            `API error: ${res.status} ${res.statusText} for bloodType: ${bloodType}`,
+          );
         }
       }
 
@@ -160,7 +172,7 @@ export default function MapPage() {
     <div className="flex flex-col h-full overflow-hidden bg-white">
       <main className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <aside className="w-[380px] p-8 bg-white shadow-2xl z-20 flex flex-col gap-6">
+        <aside className="w-96 p-8 bg-white shadow-2xl z-20 flex flex-col gap-6">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Find Donors</h2>
             <p className="text-sm text-gray-500">

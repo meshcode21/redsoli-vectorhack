@@ -15,6 +15,7 @@ export async function GET(request: NextRequest) {
     };
 
     const parsed = searchParamsSchema.safeParse(rawParams);
+    console.log(parsed);
 
     if (!parsed.success) {
       return NextResponse.json(
