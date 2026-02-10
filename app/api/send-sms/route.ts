@@ -4,11 +4,11 @@ import Twilio from "twilio";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { to } = body as { to: string };
+    const { to, message } = body as { to: string; message: string };
 
-    if (!to) {
+    if (!to || !message) {
       return NextResponse.json(
-        { error: "Missing 'to' in request body" },
+        { error: "Missing 'to' or 'message' in request body" },
         { status: 400 }
       );
     }
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     );
 
     const sms = await client.messages.create({
-      body: "Urgently needed blood donation in Pokhara. Please contact if you can help.",
+      body: message,
       from: process.env.TWILIO_PHONE_NUMBER as string,
       to, // Must be verified in trial account
     });
