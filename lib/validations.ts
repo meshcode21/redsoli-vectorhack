@@ -7,7 +7,7 @@ export const searchParamsSchema = z.object({
   lat: z.coerce.number().min(-90).max(90),
   lng: z.coerce.number().min(-180).max(180),
   radius: z.coerce.number().min(1000).max(50000), // meters
-  bloodType: bloodTypeEnum.optional(),
+  bloodTypes: z.string().optional(),
 });
 
 export type SearchParamsInput = z.infer<typeof searchParamsSchema>;

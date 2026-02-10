@@ -6,13 +6,12 @@ import { BLOOD_TYPES } from "@/lib/constants";
 import LocationSearch from "@/components/ui/location-search";
 
 export default function DonorSearchForm() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const [radius, setRadius] = useState(5);
-  const [selectedBloodTypes, setSelectedBloodTypes] = useState<string[]>([]);
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
-    null,
-  );
+    const router = useRouter();
+    const pathname = usePathname();
+    const [radius, setRadius] = useState(5); // default radius in km
+    const [selectedBloodTypes, setSelectedBloodTypes] = useState<string[]>([]);
+    const [isLocating, setIsLocating] = useState(false);
+    const [coords, setCoords] = useState<{ lat: number, lng: number } | null>(null);
 
   // Error state for validation
   const [error, setError] = useState<string | null>(null);
