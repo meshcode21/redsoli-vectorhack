@@ -22,6 +22,8 @@ interface DonorMapWrapperProps {
   donors?: Donor[];
   radius?: number;
   hospitalPosition?: { lat: number; lng: number };
+  /** If true, fit bounds only once instead of every radius change */
+  fitOnce?: boolean;
 }
 
 export default function DonorMapWrapper(props: DonorMapWrapperProps) {

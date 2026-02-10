@@ -18,7 +18,7 @@ export default function Hero() {
         {/* Badge */}
         <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-red-200 bg-white/80 px-4 py-1.5 text-sm font-medium text-red-700">
           <Droplets className="h-4 w-4" />
-          Blood Donation Platform — Pokhara, Nepal
+          Emergency Donor Finder
         </div>
 
         {/* Headline */}
@@ -31,9 +31,10 @@ export default function Hero() {
 
         {/* Sub-headline */}
         <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground md:text-xl">
-          Connect hospitals with blood donors in real-time using geospatial
-          search. Find the blood type you need within kilometers of your
-          location — fast, reliable, and free.
+          Connect with blood donors in real-time. Hospitals, clinics, and
+          individuals can all request help using geospatial search. Find the
+          blood type you need within kilometers of your location fast,
+          reliable, and free.
         </p>
 
         {/* CTAs */}
@@ -55,7 +56,36 @@ export default function Hero() {
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="text-lg">
-            <Link href="/dashboard/donor" className="flex items-center">
+            {
+              isAuthenticated ? (
+                <Link
+                  href={
+                    session?.user?.role === "organization"
+                      ? "dashboard/org/profile"
+                      : "dashboard/donor/profile"
+                  }
+                  className="flex items-center">
+
+                  <span className="flex items-center justify-center gap-2">
+                    <span>View Profile</span>
+                  </span>
+                </Link>
+              ) : (
+                <Link
+                  href="/auth/login"
+                  className="flex items-center">
+
+                  <span className="flex items-center justify-center gap-2">
+                    <span>Login</span>
+                    <LogIn className="h-5 w-5" />
+                  </span>
+
+                </Link>
+              )
+            }
+            {/* <Link 
+            href="/dashboard/donor" 
+            className="flex items-center">
               {isAuthenticated ? (
                 "View Profile"
               ) : (
@@ -64,7 +94,7 @@ export default function Hero() {
                   <LogIn className="h-5 w-5" />
                 </span>
               )}
-            </Link>
+            </Link> */}
           </Button>
         </div>
 
