@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { Search, MapPin, Loader2, Phone, Mail } from "lucide-react";
+import { Search, MapPin, Loader2, Phone, Mail, UserRoundSearch, Eye } from "lucide-react";
 import { BLOOD_TYPES } from "@/lib/constants";
 import { calculateDistance, getPlaceName } from "@/lib/geo";
 import { toast } from "sonner";
@@ -43,11 +43,11 @@ export default function MapPage() {
 
   const initialSelectedBloodTypes: string[] = bloodTypesParam
     ? bloodTypesParam
-        .split(",")
-        .map((t) => t.trim())
-        .filter((t) =>
-          BLOOD_TYPES.includes(t as (typeof BLOOD_TYPES)[number]),
-        )
+      .split(",")
+      .map((t) => t.trim())
+      .filter((t) =>
+        BLOOD_TYPES.includes(t as (typeof BLOOD_TYPES)[number]),
+      )
     : [];
   const initialRadius = parseInt(searchParams.get("radius") || "10");
 
@@ -304,7 +304,7 @@ export default function MapPage() {
                     >
                       <Card className="overflow-hidden border-white/25 bg-white/30 text-xs text-gray-900 shadow-xl backdrop-blur-2xl transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/50 hover:shadow-2xl py-1">
                         <div className="flex items-start gap-4 p-2 px-3">
-                          <div className="mt-0.5 flex h-6 w-9 items-center justify-center rounded-2xl bg-red-500/90 text-xs font-bold tracking-wide text-white shadow-md">
+                          <div className="mt-0.5 flex h-8 w-9 items-center justify-center rounded-2xl bg-red-500/90 text-xs font-bold tracking-wide text-white shadow-md">
                             {donor.bloodType}
                           </div>
                           <div className="min-w-0 flex-1">
@@ -317,17 +317,11 @@ export default function MapPage() {
                                   </span>
                                 </p>
                                 <p className="mt-0.5 line-clamp-1 text-[11px] text-gray-600 flex gap-3">
-                                    {placeName || "Selected location"}
+                                  {placeName || "Selected location"}
                                 </p>
                               </div>
                               <Badge className="bg-transparent">
-                                {isAuthenticated ? (
-                                  <CallButton donorId={donor._id} donorName={donor.name} />
-                                ) : (
-                                  <a href="/auth/login" className="text-xs font-semibold text-blue-600 hover:text-blue-700 underline">
-                                    Login to Call
-                                  </a>
-                                )}
+                                <CallButton donor={donor} />
                               </Badge>
                             </div>
 
@@ -342,7 +336,7 @@ export default function MapPage() {
                               </span>
                             </div> */}
                           </div>
-                        </div> 
+                        </div>
                       </Card>
                     </div>
                   ))}

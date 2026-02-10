@@ -1,143 +1,125 @@
 "use client";
 
 import { useState } from "react";
-import { Phone, LoaderCircle, X } from "lucide-react";
+import { Phone, Eye, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import type { Donor } from "@/types";
 
 interface CallButtonProps {
-  donorId: string;
-  donorName: string;
+    donor: Donor;
 }
 
-export default function CallButton({ donorId, donorName }: CallButtonProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isCallActive, setIsCallActive] = useState(false);
-  const [callDuration, setCallDuration] = useState(0);
+export default function CallButton({ donor }: CallButtonProps) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
-  const initiateCall = async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch("/api/donors/call", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ donorId }),
-      });
+    const sendSMSAlert = async () => {
+        setIsLoading(true);
+        try {
+            const res = await fetch("/api/send-sms", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    to: "+977" + donor.phone,
+                    message: `Blood needed! ${donor.bloodType} blood type required urgently. Please respond if you can help. contact: ${donor.phone}`,
+                }),
+            });
 
-      console.log("i am here");
-      const data = await res.json();
+            const data = await res.json();
 
-      if (!res.ok) {
-        toast.error(data.error || "Failed to initiate call");
-        return;
-      }
+            if (!res.ok) {
+                toast.error(data.error || "Failed to send SMS");
+                return;
+            }
 
-      setIsCallActive(true);
-      toast.success("Calling donor...");
+            toast.success("SMS alert sent successfully!");
+        } catch (error) {
+            toast.error("Failed to send SMS");
+            console.error(error);
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
-      // Start timer
-      const interval = setInterval(() => {
-        setCallDuration((prev) => prev + 1);
-      }, 1000);
+    return (
+        <>
+            <Button
+                onClick={() => setIsOpen(true)}
+                className="gap-2 rounded-full bg-green-500 hover:bg-green-600"
+                size="sm"
+                title="View donor details"
+            >
+                <Eye className="h-4 w-4" />
+            </Button>
 
-      // Store interval for cleanup
-      (window as any).callInterval = interval;
-    } catch (error) {
-      toast.error("Call failed");
-      console.error(error); //....
-    } finally {
-      setIsLoading(false);
-    }
-  };
+            <Dialog open={isOpen} onOpenChange={setIsOpen} >
+                <DialogContent className="sm:max-w-sm z-9999">
+                    <DialogHeader>
+                        <DialogTitle>Donor Details</DialogTitle>
+                    </DialogHeader>
 
-  const endCall = () => {
-    clearInterval((window as any).callInterval);
-    setIsCallActive(false);
-    setCallDuration(0);
-    setIsOpen(false);
-    toast.success("Call ended");
-  };
+                    <div className="flex flex-col gap-6 py-4">
+                        {/* Donor Info */}
+                        <div className="space-y-4">
+                            <div className="pb-4 border-b">
+                                <p className="text-2xl font-bold text-gray-900">
+                                    {donor.name}
+                                </p>
+                                <div className="mt-2 inline-block bg-red-100 px-3 py-1 rounded-full">
+                                    <p className="text-sm font-bold text-red-600">
+                                        {donor.bloodType}
+                                    </p>
+                                </div>
+                            </div>
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, "0")}`;
-  };
+                            <div className="space-y-3">
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase">Phone</p>
+                                    <p className="text-sm text-gray-900">{donor.phone}</p>
+                                </div>
 
-  return (
-    <>
-      <Button
-        onClick={() => setIsOpen(true)}
-        className="gap-2 rounded-full bg-green-500 hover:bg-green-600"
-        size="sm"
-      >
-        <Phone className="h-4 w-4" />
-      </Button>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase">Email</p>
+                                    <p className="text-sm text-gray-900">{donor.email}</p>
+                                </div>
 
-      <Dialog open={isOpen} onOpenChange={setIsOpen} >
-        <DialogContent className="sm:max-w-sm z-9999">
-          <DialogHeader>
-            <DialogTitle>
-              {isCallActive ? "Call in Progress" : "Call Donor"}
-            </DialogTitle>
-          </DialogHeader>
+                                <div>
+                                    <p className="text-xs font-semibold text-gray-500 uppercase">Availability</p>
+                                    <p className="text-sm text-gray-900">
+                                        {donor.isAvailable ? "Available" : "Not Available"}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
 
-          <div className="flex flex-col items-center gap-6 py-8">
-            {/* Donor Info */}
-            <div className="text-center">
-              <p className="text-lg font-semibold text-gray-900">
-                {donorName}
-              </p>
-              <p className="text-sm text-gray-500">
-                {isCallActive ? "On call..." : "Ready to call"}
-              </p>
-            </div>
+                        {/* SMS Alert Button */}
+                        <Button
+                            onClick={sendSMSAlert}
+                            disabled={isLoading}
+                            className="w-full gap-2 bg-blue-600 hover:bg-blue-700 h-10"
+                        >
+                            {isLoading ? (
+                                <>
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    Sending...
+                                </>
+                            ) : (
+                                <>
+                                    <Phone className="h-4 w-4" />
+                                    Send SMS Alert
+                                </>
+                            )}
+                        </Button>
 
-            {/* Call Duration */}
-            {isCallActive && (
-              <div className="text-3xl font-bold text-blue-600 font-mono">
-                {formatTime(callDuration)}
-              </div>
-            )}
-
-            {/* Call Button Status */}
-            {!isCallActive ? (
-              <Button
-                onClick={initiateCall}
-                disabled={isLoading}
-                className="w-full gap-2 bg-green-600 hover:bg-green-700 h-12 text-base"
-              >
-                {isLoading ? (
-                  <>
-                    <LoaderCircle className="h-5 w-5 animate-spin" />
-                    Calling...
-                  </>
-                ) : (
-                  <>
-                    <Phone className="h-5 w-5" />
-                    Start Call
-                  </>
-                )}
-              </Button>
-            ) : (
-              <Button
-                onClick={endCall}
-                className="w-full gap-2 bg-red-600 hover:bg-red-700 h-12 text-base"
-              >
-                <X className="h-5 w-5" />
-                End Call
-              </Button>
-            )}
-
-            {/* Privacy Notice */}
-            <div className="text-xs text-gray-500 text-center bg-gray-50 p-3 rounded">
-              Your privacy is protected. The actual phone number is not shared.
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
+                        {/* Privacy Notice */}
+                        <div className="text-xs text-gray-500 text-center bg-gray-50 p-3 rounded">
+                            Your privacy is protected. No personal details are shared with the donor.
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </>
+    );
 }

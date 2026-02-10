@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const client = new Twilio(
+    const client = Twilio(
       process.env.TWILIO_SID as string,
       process.env.TWILIO_AUTH_TOKEN as string
     );
