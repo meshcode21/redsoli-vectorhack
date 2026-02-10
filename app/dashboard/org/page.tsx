@@ -137,57 +137,97 @@ export default function OrgDashboard() {
   };
 
   // Search for donors
+  // const handleSearch = async () => {
+  //   if (!orgLocation) {
+  //     toast.error("Organization location not available");
+  //     return;
+  //   }
+
+  //   setLoadingDonors(true);
+  //   setHasSearched(true);
+  //   setSelectedDonorIds(new Set());
+
+  //   try {
+  //     // If blood types selected, search for each type; otherwise search all
+  //     const bloodTypesToSearch =
+  //       selectedBloodTypes.length > 0 ? selectedBloodTypes : [undefined];
+
+  //     const allDonors: Donor[] = [];
+  //     const seenIds = new Set<string>();
+
+  //     for (const bloodType of bloodTypesToSearch) {
+  //       const params = new URLSearchParams({
+  //         lat: orgLocation.lat.toString(),
+  //         lng: orgLocation.lng.toString(),
+  //         radius: (radius * 1000).toString(), // convert km to meters
+  //       });
+  //       if (bloodType) params.set("bloodType", bloodType);
+
+  //       const res = await fetch(`/api/search?${params}`);
+  //       if (res.ok) {
+  //         const data = await res.json();
+  //         for (const donor of data.donors) {
+  //           if (!seenIds.has(donor._id)) {
+  //             seenIds.add(donor._id);
+  //             allDonors.push(donor);
+  //           }
+  //         }
+  //       }
+  //     }
+
+  //     setDonors(allDonors);
+  //     if (allDonors.length === 0) {
+  //       toast.info("No donors found matching your criteria");
+  //     } else {
+  //       toast.success(`Found ${allDonors.length} donor(s)`);
+  //     }
+  //   } catch (error) {
+  //     console.error("Search error:", error);
+  //     toast.error("Failed to search for donors");
+  //   } finally {
+  //     setLoadingDonors(false);
+  //   }
+  // };
   const handleSearch = async () => {
-    if (!orgLocation) {
-      toast.error("Organization location not available");
-      return;
+  if (!orgLocation) {
+    toast.error("Organization location not available");
+    return;
+  }
+
+  setLoadingDonors(true);
+  setHasSearched(true);
+  setSelectedDonorIds(new Set());
+
+  try {
+    const params = new URLSearchParams({
+      lat: orgLocation.lat.toString(),
+      lng: orgLocation.lng.toString(),
+      radius: (radius * 1000).toString(),
+    });
+
+    if (selectedBloodTypes.length > 0) {
+      params.set("bloodTypes", selectedBloodTypes.join(","));
     }
 
-    setLoadingDonors(true);
-    setHasSearched(true);
-    setSelectedDonorIds(new Set());
+    const res = await fetch(`/api/search?${params}`);
+    if (!res.ok) throw new Error("Search failed");
 
-    try {
-      // If blood types selected, search for each type; otherwise search all
-      const bloodTypesToSearch =
-        selectedBloodTypes.length > 0 ? selectedBloodTypes : [undefined];
+    const data = await res.json();
+    setDonors(data.donors);
 
-      const allDonors: Donor[] = [];
-      const seenIds = new Set<string>();
-
-      for (const bloodType of bloodTypesToSearch) {
-        const params = new URLSearchParams({
-          lat: orgLocation.lat.toString(),
-          lng: orgLocation.lng.toString(),
-          radius: (radius * 1000).toString(), // convert km to meters
-        });
-        if (bloodType) params.set("bloodType", bloodType);
-
-        const res = await fetch(`/api/search?${params}`);
-        if (res.ok) {
-          const data = await res.json();
-          for (const donor of data.donors) {
-            if (!seenIds.has(donor._id)) {
-              seenIds.add(donor._id);
-              allDonors.push(donor);
-            }
-          }
-        }
-      }
-
-      setDonors(allDonors);
-      if (allDonors.length === 0) {
-        toast.info("No donors found matching your criteria");
-      } else {
-        toast.success(`Found ${allDonors.length} donor(s)`);
-      }
-    } catch (error) {
-      console.error("Search error:", error);
-      toast.error("Failed to search for donors");
-    } finally {
-      setLoadingDonors(false);
+    if (data.donors.length === 0) {
+      toast.info("No donors found matching your criteria");
+    } else {
+      toast.success(`Found ${data.donors.length} donor(s)`);
     }
-  };
+  } catch (error) {
+    console.error("Search error:", error);
+    toast.error("Failed to search for donors");
+  } finally {
+    setLoadingDonors(false);
+  }
+};
+
 
   // Toggle donor selection
   const toggleDonor = (id: string) => {

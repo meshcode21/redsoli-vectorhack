@@ -132,53 +132,46 @@ export default function MapPage() {
     setHasSearched(true);
 
     try {
-      // If blood types selected, search for each type; otherwise search all
-      const bloodTypesToSearch =
-        selectedBloodTypes.length > 0 ? selectedBloodTypes : [undefined];
+      const params = new URLSearchParams({
+        lat: center.lat.toString(),
+        lng: center.lng.toString(),
+        radius: (radius * 1000).toString(), // convert km to meters
+      });
 
-      const allDonors: Donor[] = [];
-      const seenIds = new Set<string>();
-
-      for (const bloodType of bloodTypesToSearch) {
-        const params = new URLSearchParams({
-          lat: center.lat.toString(),
-          lng: center.lng.toString(),
-          radius: (radius * 1000).toString(), // convert km to meters
-        });
-        if (bloodType) params.set("bloodType", bloodType);
-
-        const url = `/api/search?${params.toString()}`;
-        // console.log("Fetching URL:", url);
-
-        const res = await fetch(url);
-        
-        if (res.ok) {
-          const data = await res.json();
-          if (data.donors && Array.isArray(data.donors)) {
-            for (const donor of data.donors) {
-              if (donor._id && !seenIds.has(donor._id)) {
-                seenIds.add(donor._id);
-                allDonors.push(donor);
-              }
-            }
-          } else {
-            console.warn(
-              "Invalid API response: missing or invalid donors array",
-              data,
-            );
-          }
-        } else {
-          const errorText = await res.text();
-          console.error(
-            `API error: ${res.status} ${res.statusText} for bloodType: ${bloodType}`,
-            errorText,
-          );
-        }
+      // If blood types selected, add them as comma-separated values
+      if (selectedBloodTypes.length > 0) {
+        params.set("bloodTypes", selectedBloodTypes.join(","));
+        console.log("Searching with blood types:", selectedBloodTypes.join(","));
+      } else {
+        console.log("Searching all blood types (no filter)");
       }
 
-      setDonors(allDonors);
-      if (allDonors.length === 0) {
-        toast.info("No donors found matching your criteria");
+      const url = `/api/search?${params.toString()}`;
+      console.log("Fetching URL:", url);
+
+      const res = await fetch(url);
+
+      if (res.ok) {
+        const data = await res.json();
+        if (data.donors && Array.isArray(data.donors)) {
+          setDonors(data.donors);
+          if (data.donors.length === 0) {
+            toast.info("No donors found matching your criteria");
+          }
+        } else {
+          console.warn(
+            "Invalid API response: missing or invalid donors array",
+            data,
+          );
+          toast.error("Invalid response from server");
+        }
+      } else {
+        const errorText = await res.text();
+        console.error(
+          `API error: ${res.status} ${res.statusText}`,
+          errorText,
+        );
+        toast.error(`Search failed: ${res.status} ${res.statusText}`);
       }
     } catch (error) {
       console.error("Search error:", error);
