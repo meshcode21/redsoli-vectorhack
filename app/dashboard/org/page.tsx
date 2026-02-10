@@ -503,10 +503,10 @@ export default function OrgDashboard() {
         <section className="flex-1 relative h-full">
           {orgLocation ? (
             <DonorMap
-              key={`map-${orgLocation.lat}-${orgLocation.lng}-${radius}-${donors.length}`}
               center={orgLocation}
               radius={radius}
               donors={sortedDonors}
+              fitOnce
             />
           ) : (
             <div className="h-full flex items-center justify-center bg-gray-100">
