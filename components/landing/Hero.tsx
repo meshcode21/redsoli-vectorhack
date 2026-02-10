@@ -43,7 +43,13 @@ export default function Hero() {
             size="lg"
             className="bg-red-600 text-lg hover:bg-red-700"
           >
-            <Link href="/search">
+            <Link
+              href={
+                session?.user?.role === "organization"
+                  ? "dashboard/org"
+                  : "/search"
+              }
+            >
               Find Donor
               <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
