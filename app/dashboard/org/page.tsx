@@ -10,10 +10,13 @@ import {
   CheckSquare,
   Square,
   Loader2,
+  Star,
 } from "lucide-react";
 import { BLOOD_TYPES } from "@/lib/constants";
 import { calculateDistance, getPlaceName } from "@/lib/geo";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import CallButton from "@/components/donor/CallButton";
 import { toast } from "sonner";
 import type { Donor } from "@/types";
 
@@ -30,6 +33,7 @@ interface OrgProfile {
   _id: string;
   name: string;
   orgName: string;
+  points?: number;
   location?: { type: string; coordinates: [number, number] };
 }
 
@@ -273,7 +277,10 @@ export default function OrgDashboard() {
                 Filter
               </TabsTrigger>
               <TabsTrigger className="w-full py-2" value="broadcast">
-                Broadcast <span className="font-medium text-red-400">{sortedDonors.length}</span>
+                Broadcast{" "}
+                <span className="font-medium text-red-400">
+                  {sortedDonors.length}
+                </span>
                 {selectedDonorIds.size > 0 && `(${selectedDonorIds.size})`}
               </TabsTrigger>
             </TabsList>
@@ -405,19 +412,26 @@ export default function OrgDashboard() {
                     {sortedDonors.map((donor) => (
                       <div
                         key={donor._id}
-                        className={`flex items-center gap-3 px-4 py-3 border-b cursor-pointer transition-colors ${
+                        className={`flex items-center gap-3 px-4 py-3 border-b transition-colors ${
                           selectedDonorIds.has(donor._id)
                             ? "bg-red-50"
                             : "hover:bg-gray-50"
                         }`}
-                        onClick={() => toggleDonor(donor._id)}
                       >
-                        {selectedDonorIds.has(donor._id) ? (
-                          <CheckSquare className="h-5 w-5 text-red-500 shrink-0" />
-                        ) : (
-                          <Square className="h-5 w-5 text-gray-400 shrink-0" />
-                        )}
-                        <div className="flex-1 min-w-0">
+                        <div
+                          className="cursor-pointer"
+                          onClick={() => toggleDonor(donor._id)}
+                        >
+                          {selectedDonorIds.has(donor._id) ? (
+                            <CheckSquare className="h-5 w-5 text-red-500 shrink-0" />
+                          ) : (
+                            <Square className="h-5 w-5 text-gray-400 shrink-0" />
+                          )}
+                        </div>
+                        <div
+                          className="flex-1 min-w-0 cursor-pointer"
+                          onClick={() => toggleDonor(donor._id)}
+                        >
                           <div className="flex items-center gap-2">
                             <span className="font-medium text-gray-900 truncate">
                               {donor.name}
@@ -430,9 +444,10 @@ export default function OrgDashboard() {
                             {donor.email}
                           </p>
                         </div>
-                        <span className="text-xs text-gray-400 font-mono">
+                        <span className="text-xs text-gray-400 font-mono mr-2">
                           {getDistanceStr(donor)}
                         </span>
+                        <CallButton donor={donor} />
                       </div>
                     ))}
                   </>
@@ -473,7 +488,10 @@ export default function OrgDashboard() {
                 />
                 <div className="flex justify-between items-center text-xs text-gray-400">
                   <span>{message.length}/500</span>
-                  <span>{selectedDonorIds.size} selected</span>
+                  <Badge className="bg-amber-100 text-amber-700">
+                    <Star className="mr-1 h-3 w-3 fill-current" />
+                    Tokens: {orgProfile?.points ?? 0}
+                  </Badge>
                 </div>
 
                 {/* Broadcast Button */}

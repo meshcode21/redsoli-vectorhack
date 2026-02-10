@@ -82,11 +82,11 @@ export interface IOrgDocument extends IUserDocument {
   orgName: string;
   address?: string;
   isPremium: {
-    type: Boolean;
+    type: boolean;
     default: true;
   };
   points: {
-    type: Number;
+    type: number;
     default: 100;
   };
   licenseNumber?: string;
