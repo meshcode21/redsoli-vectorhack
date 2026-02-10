@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Droplet, Loader2 } from "lucide-react";
+import { Droplet, Home, Loader2 } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
@@ -74,7 +74,14 @@ function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md">
+    <Card className="w-full max-w-md relative">
+      <Link
+        href="/"
+        className="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100 transition-colors"
+        title="Go to Home"
+      >
+        <Home className="h-5 w-5 text-gray-600" />
+      </Link>
       <CardHeader className="text-center">
         <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
           <Droplet className="h-6 w-6 text-red-600" />
