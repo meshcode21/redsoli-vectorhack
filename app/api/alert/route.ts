@@ -16,8 +16,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const parsed = alertSchema.safeParse(body);
     const session = await auth();
-    const {user} = session;
-
+    const { user } = session as any;
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -29,25 +28,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
-   console.log("Session is", user)
-
-  
+    console.log("Session is", user);
 
     const { recipientEmail, donorName, bloodType, urgency, message } =
       parsed.data;
 
-       if(user?.role === "organization"){
-const Org = await Organization.findById(user.id)
-if(!Org){
-  return NextResponse.json({error:"Organization not found"}, {status:404})
-}
+    let Org: any = null;
+    if (user?.role === "organization") {
+      Org = (await Organization.findById(user.id)) as any;
+      if (!Org) {
+        return NextResponse.json(
+          { error: "Organization not found" },
+          { status: 404 },
+        );
+      }
 
-console.log("Recipient email is", recipientEmail)
-console.log("Organization points is", recipientEmail.length)
+      console.log("Recipient email is", recipientEmail);
+      console.log("Organization points is", recipientEmail.length);
 
-Org.points = Number(Org.points) - 1
-await Org.save()
-   }
+      Org.points = Number(Org.points) - 1;
+      await Org.save();
+    }
+
+    if (Org && Org.points < 0) {
+      return NextResponse.json({ error: "Not enough points" }, { status: 400 });
+    }
 
     const info = await sendAlertEmail({
       to: recipientEmail,
