@@ -1,4 +1,4 @@
-# Redsoil - Efficient Donor Finding App
+# Redsoil - Find Blood Donor Quickly
 
 **A VECTORHACK2026 Hackathon Project**
 
@@ -8,11 +8,11 @@ Redsoil is a fast, efficient, and completely free geolocation-based donor discov
 
 ### Problem Statement
 
-During blood emergencies, every second counts. Organizations struggle to quickly locate compatible blood donors in their area. Traditional methods are slow, inefficient, and often result in delayed response times. Redsoil solves this with lightning-fast, location-based donor discovery.
+During blood emergencies, every second counts. Organizations (i.e. Hospitals, Clubs, Medical centers, etc) struggle to quickly locate compatible blood donors in their area. Traditional methods are slow, inefficient, and often result in delayed response times. Redsoil solves this with lightning-fast, location-based donor discovery.
 
 ### Mission
 
-To make blood donor discovery instant, effortless, and accessible to everyone—helping organizations find donors in seconds, not hours.
+To make blood donor discovery instant, effortless, and accessible to everyone—helping, anyone can find donors in seconds, not hours.
 
 ---
 
@@ -74,6 +74,21 @@ To make blood donor discovery instant, effortless, and accessible to everyone—
 - **Email Service:** Nodemailer (SMTP)
 - **SMS Service:** Twilio / SMS API
 - **Geolocation:** Nominatim Reverse Geocoding API
+
+### Map & Geolocation
+
+- **Map Provider:** OpenStreetMap (OSM)
+- **Map Library:** Leaflet with React-Leaflet
+- **Reverse Geocoding:** Nominatim (OpenStreetMap API)
+
+Redsoil integrates **OpenStreetMap** to provide a fast, free, and open-source mapping solution for donor discovery. Donor and organization locations are stored as geospatial coordinates and visualized on an interactive map.
+
+- Real-time donor visualization based on GPS coordinates
+- Radius-based search using MongoDB `2dsphere` geospatial indexing
+- Accurate distance calculation using the Haversine formula
+- Live map updates when blood type or distance filters change
+- Privacy-focused design with no public exposure of exact donor locations
+
 
 ### Infrastructure & Tools
 
@@ -275,7 +290,6 @@ POST /api/alert
 **Efficient** - Smart filtering gets you the right donors fast  
 **Accurate** - Real-time location matching with precision  
 **Private** - Zero data selling, completely secure  
-**Mobile-First** - Optimized for quick access on any device  
 **Scalable** - Built to handle high-volume emergency situations
 
 ---
