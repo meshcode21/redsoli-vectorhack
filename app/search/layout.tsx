@@ -9,8 +9,7 @@ export default function layout({
     return (
         <div className='h-screen flex flex-col'>
             {/* Header */}
-            <Navbar />
-            
+            <Navbar />  
             {children}
         </div>
     )

@@ -1,8 +1,6 @@
 "use client";
-import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/landing/Hero";
 import Features from "@/components/landing/Features";
-import GuestSearch from "@/components/landing/GuestSearch";
 import { Droplets, Loader2 } from "lucide-react";
 import { useSession } from "next-auth/react";
 

@@ -7,16 +7,11 @@ import {
   Search,
   MapPin,
   Loader2,
-  Phone,
-  Mail,
-  UserRoundSearch,
-  Eye,
   ArrowLeft,
 } from "lucide-react";
 import { BLOOD_TYPES } from "@/lib/constants";
 import { calculateDistance, getPlaceName } from "@/lib/geo";
 import { toast } from "sonner";
-import { useSession } from "next-auth/react";
 import type { Donor } from "@/types";
 // import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
@@ -39,15 +34,11 @@ interface DonorWithDistance {
 
 export default function MapPage() {
   const searchParams = useSearchParams();
-  const { data: session, status } = useSession();
-  const isAuthenticated = status === "authenticated";
 
   // Get initial values from URL params
   const initialLat = parseFloat(searchParams.get("lat") || "0");
   const initialLng = parseFloat(searchParams.get("lng") || "0");
   // Pre-selected blood types come from URL params:
-  // - ?bloodTypes=A+,O- (comma-separated, multi-select)
-  // - ?bloodTypes=A+ (single selection)
   const bloodTypesParam = searchParams.get("bloodTypes") || "";
 
   const initialSelectedBloodTypes: string[] = bloodTypesParam
@@ -310,7 +301,6 @@ export default function MapPage() {
                   {donorsWithDistance.map(({ donor, distanceKm }) => (
                     <div
                       key={donor._id}
-                      // href={`mailto:${donor.email}`}
                       className="pointer-events-auto group block w-full max-w-sm"
                     >
                       <Card className="overflow-hidden border-white/25 bg-white/30 text-xs text-gray-900 shadow-xl backdrop-blur-2xl transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/50 hover:shadow-2xl py-1">
@@ -335,17 +325,6 @@ export default function MapPage() {
                                 <CallButton donor={donor} />
                               </Badge>
                             </div>
-
-                            {/* <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                              <span className="inline-flex items-center gap-1 text-[11px] text-gray-700">
-                                <Phone className="h-3 w-3 text-gray-500" />
-                                <span>{donor.phone}</span>
-                              </span>
-                              <span className="inline-flex items-center gap-1 text-[11px] text-gray-700">
-                                <Mail className="h-3 w-3 text-gray-500" />
-                                <span className="truncate">{donor.email}</span>
-                              </span>
-                            </div> */}
                           </div>
                         </div>
                       </Card>

@@ -10,7 +10,6 @@ export default function DonorSearchForm() {
     const pathname = usePathname();
     const [radius, setRadius] = useState(5); // default radius in km
     const [selectedBloodTypes, setSelectedBloodTypes] = useState<string[]>([]);
-    const [isLocating, setIsLocating] = useState(false);
     const [coords, setCoords] = useState<{ lat: number, lng: number } | null>(null);
 
   // Error state for validation

@@ -83,18 +83,6 @@ export default function Hero() {
                 </Link>
               )
             }
-            {/* <Link 
-            href="/dashboard/donor" 
-            className="flex items-center">
-              {isAuthenticated ? (
-                "View Profile"
-              ) : (
-                <span className="flex items-center justify-center gap-2">
-                  <span>Login</span>
-                  <LogIn className="h-5 w-5" />
-                </span>
-              )}
-            </Link> */}
           </Button>
         </div>
 

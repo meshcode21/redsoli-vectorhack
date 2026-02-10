@@ -13,7 +13,7 @@ export default function OrgDashboardLoading() {
       {/* Map + list skeleton */}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <div className="h-[400px] animate-pulse rounded-lg border bg-muted" />
+          <div className="h-100 animate-pulse rounded-lg border bg-muted" />
         </div>
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
