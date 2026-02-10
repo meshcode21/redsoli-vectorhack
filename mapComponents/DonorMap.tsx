@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { POKHARA_COORDS } from "@/lib/constants";
 import type { Donor } from "@/types";
 
 // Fix Leaflet default icon paths (broken by bundlers)
@@ -49,8 +48,6 @@ interface DonorMapProps {
   donors?: Donor[];
   /** Search radius in meters (draws a circle) */
   radius?: number;
-  /** Hospital/search center position */
-  hospitalPosition?: { lat: number; lng: number };
 }
 
 
@@ -64,34 +61,49 @@ function ChangeView({ center, radius }: DonorMapProps) {
   const map = useMap();
 
   useEffect(() => {
-    if (!center || center.lat === 0 || !radius) return;
+    // Guard: ensure map exists, is ready, and has valid parameters
+    if (!map || !center || (center.lat === 0 && center.lng === 0) || !radius) {
+      return;
+    }
 
-    // Use requestAnimationFrame or a small timeout to ensure the map 
-    // container has dimensions in the DOM before calculating bounds.
+    // Wait for map to be fully ready
     const timer = setTimeout(() => {
       try {
-        map.invalidateSize();
+        // Ensure map container is properly sized
+        if (map.getContainer && map.getContainer()) {
+          map.invalidateSize(false);
+        }
 
-        // FIX: Use map.containerPointToLatLng logic by ensuring 
-        // the circle is linked to the map instance for bounds calculation
-        const circle = L.circle(center, { radius: radius * 1000 }).addTo(map);
-        const bounds = circle.getBounds();
+        // Create and use circle for bounds calculation
+        const circle = L.circle([center.lat, center.lng], { 
+          radius: radius * 1000 
+        }).addTo(map);
         
-        // Remove the temporary circle used for calculation immediately
+        const bounds = circle.getBounds();
         circle.remove();
 
-        if (bounds.isValid()) {
+        // Apply bounds only if valid
+        if (bounds && bounds.isValid()) {
           map.fitBounds(bounds, {
-            padding: [0, 0],
+            padding: [50, 50],
             animate: true,
-            duration: 1.5,
+            maxZoom: 15,
           });
+        } else {
+          // Fallback to setView if bounds invalid
+          map.setView([center.lat, center.lng], 13);
         }
       } catch (e) {
-        console.error("Manual fallback to setView:", e);
-        map.setView(center, 13);
+        console.warn("Error fitting bounds, using fallback setView:", e);
+        try {
+          if (map && map.setView) {
+            map.setView([center.lat, center.lng], 13);
+          }
+        } catch (fallbackError) {
+          console.error("Fallback setView also failed:", fallbackError);
+        }
       }
-    }, 100);
+    }, 150);
 
     return () => clearTimeout(timer);
   }, [center, radius, map]);
@@ -104,16 +116,10 @@ export default function DonorMap({
   zoom = 13,
   donors = [],
   radius,
-  hospitalPosition,
 }: DonorMapProps) {
   useEffect(() => {
     fixLeafletIcons();
   }, []);
-
-  // const mapCenter: [number, number] = [center.lat, center.lng];
-  // const hospitalPos: [number, number] = hospitalPosition
-  //   ? [hospitalPosition.lat, hospitalPosition.lng]
-  //   : mapCenter;
 
   return (
     <MapContainer
@@ -129,23 +135,25 @@ export default function DonorMap({
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
-    {/* ChangeView controller */}
-    <ChangeView center={center} radius={radius ? radius  : undefined} />
+      {/* ChangeView controller */}
+      <ChangeView center={center} radius={radius ? radius : undefined} />
 
-      {/* Hospital / Search center marker */}
-      <Marker position={[center.lat, center.lng]} icon={userIcon}>
-        <Popup>
-          <strong>Search Center</strong>
-          <br />
-          Hospital / Your Location
-        </Popup>
-      </Marker>
+      {/* Hospital / Search center marker - only show if valid coordinates */}
+      {(center.lat !== 0 || center.lng !== 0) && (
+        <Marker position={[center.lat, center.lng]} icon={userIcon}>
+          <Popup>
+            <strong>Search Center</strong>
+            <br />
+            Hospital / Your Location
+          </Popup>
+        </Marker>
+      )}
 
-      {/* Search radius circle */}
-      {radius && (
+      {/* Search radius circle - only show if valid coordinates and radius */}
+      {radius && (center.lat !== 0 || center.lng !== 0) && (
         <Circle
           center={[center.lat, center.lng]}
-          radius={radius*1000}
+          radius={radius * 1000}
           pathOptions={{
             color: "#dc2626",
             fillColor: "#dc2626",
@@ -165,7 +173,7 @@ export default function DonorMap({
           ]}
         >
           <Popup>
-            <div className="min-w-[150px]">
+            <div className="min-w-37.5">
               <p className="font-semibold">{donor.name}</p>
               <p className="text-sm">
                 Blood Type:{" "}
@@ -179,24 +187,6 @@ export default function DonorMap({
           </Popup>
         </Marker>
       ))}
-      {/* 3. Donor Locations (Red markers) */}
-      {/* {donors.map((donor) => (
-        <Marker 
-          key={donor.id} 
-          position={[donor.lat, donor.lng]} 
-          icon={donorIcon}
-        >
-          <Popup>
-            <div className="p-1">
-              <h3 className="font-bold text-lg">{donor.name}</h3>
-              <p className="text-red-600 font-bold">Blood Group: {donor.blood}</p>
-              <button className="mt-2 w-full bg-red-600 text-white text-xs py-1 rounded">
-                Contact Donor
-              </button>
-            </div>
-          </Popup>
-        </Marker>
-      ))} */}
 
     </MapContainer>
   );

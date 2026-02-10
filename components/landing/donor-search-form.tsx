@@ -8,7 +8,7 @@ export default function DonorSearchForm() {
     const router = useRouter();
     const pathname = usePathname();
     const [radius, setRadius] = useState(5);
-    const [bloodGroup, setBloodGroup] = useState("");
+    const [bloodType, setBloodType] = useState("");
     const [isLocating, setIsLocating] = useState(false);
     const [coords, setCoords] = useState<{lat: number, lng: number} | null>(null);
     
@@ -41,7 +41,7 @@ export default function DonorSearchForm() {
 
         // --- VALIDATION LOGIC ---
         // bloodGroup can be "all" or a specific type, both are valid
-        if (!bloodGroup) {
+        if (!bloodType) {
             setError("Please select a blood group.");
             return;
         }
@@ -53,7 +53,7 @@ export default function DonorSearchForm() {
 
         // If validation passes, redirect
         const params = new URLSearchParams({
-            bloodGroup,
+            bloodType,
             radius: radius.toString(),
             lat: coords.lat.toString(),
             lng: coords.lng.toString()
@@ -78,12 +78,12 @@ export default function DonorSearchForm() {
                 <label className="block text-sm font-bold text-gray-700 mb-2">Blood Group Required</label>
                 <div className="relative">
                     <select 
-                        value={bloodGroup}
+                        value={bloodType}
                         onChange={(e) => {
-                            setBloodGroup(e.target.value);
+                            setBloodType(e.target.value);
                             setError(null);
                         }}
-                        className={`w-full appearance-none bg-gray-50 border rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-red-500 outline-none transition-all cursor-pointer ${error && !bloodGroup ? 'border-red-500' : 'border-gray-200'}`}
+                        className={`w-full appearance-none bg-gray-50 border rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-red-500 outline-none transition-all cursor-pointer ${error && !bloodType ? 'border-red-500' : 'border-gray-200'}`}
                     >
                         <option value="" disabled hidden>Select Blood Type</option>
                         <option value="all">All Blood Types</option>

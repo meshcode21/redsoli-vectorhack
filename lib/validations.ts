@@ -6,7 +6,7 @@ const bloodTypeEnum = z.enum(BLOOD_TYPES);
 export const searchParamsSchema = z.object({
   lat: z.coerce.number().min(-90).max(90),
   lng: z.coerce.number().min(-180).max(180),
-  radius: z.coerce.number().min(1000).max(20000), // meters
+  radius: z.coerce.number().min(1000).max(50000), // meters
   bloodType: bloodTypeEnum.optional(),
 });
 
