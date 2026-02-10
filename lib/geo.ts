@@ -62,3 +62,44 @@ export async function getPlaceName(lat: number, lng: number): Promise<string> {
  *   useEffect(() => { fetchPlaceName(lat, lng).then(setPlaceName); }, [lat, lng]);
  */
 export { getPlaceName as fetchPlaceName };
+
+/**
+ * Forward geocoding — search for places by name.
+ * Uses OpenStreetMap Nominatim search API.
+ */
+export interface PlaceSearchResult {
+  displayName: string;
+  lat: number;
+  lng: number;
+}
+
+export async function searchPlaces(
+  query: string,
+  limit = 5,
+): Promise<PlaceSearchResult[]> {
+  if (!query.trim()) return [];
+
+  const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+    query,
+  )}&format=json&addressdetails=1&limit=${limit}`;
+
+  const res = await fetch(url, {
+    headers: {
+      "Accept-Language": "en",
+    },
+  });
+
+  if (!res.ok) return [];
+
+  const data: Array<{
+    display_name: string;
+    lat: string;
+    lon: string;
+  }> = await res.json();
+
+  return data.map((item) => ({
+    displayName: item.display_name,
+    lat: parseFloat(item.lat),
+    lng: parseFloat(item.lon),
+  }));
+}

@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
@@ -28,10 +28,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Droplet, Loader2 } from "lucide-react";
+import { ArrowLeft, Droplet, Home, Loader2, MapPin, MapPinned } from "lucide-react";
 import { BLOOD_TYPES } from "@/lib/constants";
-import { Navigation } from "lucide-react";
-import { getPlaceName } from "@/lib/geo";
+import { getPlaceName, searchPlaces, PlaceSearchResult } from "@/lib/geo";
 
 function DonorForm() {
   const router = useRouter();
@@ -48,6 +47,66 @@ function DonorForm() {
     null,
   );
   const [locationError, setLocationError] = useState(false);
+  const [addressQuery, setAddressQuery] = useState("");
+  const [addressLabel, setAddressLabel] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<PlaceSearchResult[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [searchingPlaces, setSearchingPlaces] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(event.target as Node)
+      ) {
+        setShowSuggestions(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Debounced search for suggestions
+  const handleAddressChange = (value: string) => {
+    setAddressQuery(value);
+    setError("");
+    setLocationError(false);
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    if (!value.trim()) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    debounceRef.current = setTimeout(async () => {
+      setSearchingPlaces(true);
+      try {
+        const results = await searchPlaces(value, 5);
+        setSuggestions(results);
+        setShowSuggestions(results.length > 0);
+      } catch {
+        setSuggestions([]);
+      } finally {
+        setSearchingPlaces(false);
+      }
+    }, 400);
+  };
+
+  // Select a suggestion
+  const handleSelectSuggestion = (place: PlaceSearchResult) => {
+    setCoords({ lat: place.lat, lng: place.lng });
+    setAddressLabel(place.displayName);
+    setAddressQuery(place.displayName);
+    setSuggestions([]);
+    setShowSuggestions(false);
+    setLocationError(false);
+  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -103,21 +162,26 @@ function DonorForm() {
     }
   }
 
-  const handleGeolocation = () => {
-    setError(""); // Clear errors when trying to locate
+  const handleGeolocation = async () => {
+    setError("");
     if (!navigator.geolocation) return alert("Geolocation not supported");
 
     setIsLocating(true);
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setCoords({
+      async (position) => {
+        const newCoords = {
           lat: position.coords.latitude,
           lng: position.coords.longitude,
-        });
-        setIsLocating(false);
+        };
+        setCoords(newCoords);
         setLocationError(false);
+        // Auto-fill address from coordinates
+        const placeName = await getPlaceName(newCoords.lat, newCoords.lng);
+        setAddressLabel(placeName);
+        setAddressQuery(placeName);
+        setIsLocating(false);
       },
-      (error) => {
+      () => {
         setIsLocating(false);
         setError("Please allow location access to find donors near you.");
       },
@@ -142,7 +206,6 @@ function DonorForm() {
           required
         />
       </div>
-
       <div className="space-y-2">
         <Label htmlFor="donor-email">Email</Label>
         <Input
@@ -178,12 +241,15 @@ function DonorForm() {
           onChange={(e) => setPhone(e.target.value)}
           required
         />
+        <p className="text-xs text-muted-foreground">
+          This number will be used in emergency situations to connect with you.
+        </p>
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="donor-blood">Blood Type</Label>
         <Select value={bloodType} onValueChange={setBloodType} required>
-          <SelectTrigger id="donor-blood">
+          <SelectTrigger id="donor-blood" className="w-full">
             <SelectValue placeholder="Select blood type" />
           </SelectTrigger>
           <SelectContent>
@@ -196,42 +262,98 @@ function DonorForm() {
         </Select>
       </div>
 
-      {/* 3. Current Location Button */}
-      <div className="space-y-1">
-        <Label>
-          Set Your Current Location <span className="text-red-500">*</span>
+      {/* Location — search by name or use current location */}
+      <div className="space-y-2" ref={wrapperRef}>
+        <Label htmlFor="donor-address">
+          Your Location
         </Label>
-        <button
-          type="button"
-          onClick={handleGeolocation}
-          disabled={isLocating}
-          className={`w-full flex items-center justify-center gap-2 py-2 px-3 border-2 border-dashed rounded-xl transition-all font-semibold ${
-            coords
-              ? "border-green-500 text-green-600 bg-green-50"
-              : locationError
-                ? "border-red-500 text-red-600 bg-red-50"
-                : "border-gray-200 text-gray-500 hover:border-red-300 hover:text-red-600"
-          }`}
+        <p className="text-xs text-muted-foreground">
+          Search for your area or use <MapPinned className="inline h-3 w-3" />{" "}
+          to set current location
+        </p>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Input
+              id="donor-address"
+              placeholder="Search your area, e.g. Lakeside, Pokhara"
+              value={addressQuery}
+              onChange={(e) => handleAddressChange(e.target.value)}
+              onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+              className={locationError && !coords ? "border-red-500" : ""}
+            />
+            {searchingPlaces && (
+              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-gray-400" />
+            )}
+            {/* Suggestions dropdown */}
+            {showSuggestions && suggestions.length > 0 && (
+              <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                {suggestions.map((place, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleSelectSuggestion(place)}
+                    className="w-full px-3 py-2 text-left text-sm hover:bg-gray-50 flex items-start gap-2 border-b last:border-b-0"
+                  >
+                    <MapPin className="h-4 w-4 text-gray-400 mt-0.5 shrink-0" />
+                    <span className="line-clamp-2">{place.displayName}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={handleGeolocation}
+            disabled={isLocating}
+            className={`shrink-0 ${coords ? "border-green-500 text-green-600 bg-green-50 hover:bg-green-100" : ""}`}
+            title="Use current location"
+          >
+            {isLocating ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <MapPinned className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+        {/* Selected location display */}
+        {coords && addressLabel && (
+          <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 px-3 py-2 rounded-lg">
+            <MapPin className="h-3 w-3" />
+            <span className="font-medium">Selected:</span>
+            <span className="truncate">{addressLabel}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex mt-2  gap-2 items-center">
+        <input
+          type="checkbox"
+          id="donor-terms"
+          checked={acceptedTerms}
+          onChange={(e) => setAcceptedTerms(e.target.checked)}
+          className="mt-1 h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500"
+        />
+        <Label
+          htmlFor="donor-terms"
+          className="text-xs text-muted-foreground cursor-pointer"
         >
-          {isLocating ? (
-            <Loader2 size={18} className="animate-spin" />
-          ) : (
-            <Navigation size={18} />
-          )}
-          <span>
-            {isLocating
-              ? "Locating..."
-              : coords
-                ? "Location Captured ✓"
-                : "Use My Current Location"}
-          </span>
-        </button>
+          I agree to the{" "}
+          <Link href="/terms-privacy" className="text-red-500 hover:underline">
+            Terms and Conditions
+          </Link>{" "}
+          and{" "}
+          <Link href="/terms-privacy" className="text-red-500 hover:underline">
+            Privacy Policy
+          </Link>
+        </Label>
       </div>
 
       <Button
         type="submit"
-        className="w-full bg-red-600 hover:bg-red-700"
-        disabled={loading}
+        className="w-full bg-red-600 hover:bg-red-700 mt-2"
+        disabled={loading || !acceptedTerms}
       >
         {loading ? (
           <>
@@ -261,6 +383,63 @@ function OrgForm() {
     null,
   );
   const [locationError, setLocationError] = useState(false);
+  const [suggestions, setSuggestions] = useState<PlaceSearchResult[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [searchingPlaces, setSearchingPlaces] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const debounceRef = useRef<NodeJS.Timeout | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        wrapperRef.current &&
+        !wrapperRef.current.contains(event.target as Node)
+      ) {
+        setShowSuggestions(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  // Debounced search for suggestions
+  const handleAddressChange = (value: string) => {
+    setAddress(value);
+    setError("");
+    setLocationError(false);
+
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    if (!value.trim()) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+
+    debounceRef.current = setTimeout(async () => {
+      setSearchingPlaces(true);
+      try {
+        const results = await searchPlaces(value, 5);
+        setSuggestions(results);
+        setShowSuggestions(results.length > 0);
+      } catch {
+        setSuggestions([]);
+      } finally {
+        setSearchingPlaces(false);
+      }
+    }, 400);
+  };
+
+  // Select a suggestion
+  const handleSelectSuggestion = (place: PlaceSearchResult) => {
+    setCoords({ lat: place.lat, lng: place.lng });
+    setAddress(place.displayName);
+    setSuggestions([]);
+    setShowSuggestions(false);
+    setLocationError(false);
+  };
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -315,7 +494,7 @@ function OrgForm() {
     }
   }
 
-  const handleGeolocation = () => {
+  const handleGeolocation = async () => {
     setError("");
     if (!navigator.geolocation) return alert("Geolocation not supported");
 
@@ -327,11 +506,11 @@ function OrgForm() {
           lng: position.coords.longitude,
         };
         setCoords(newCoords);
-        setIsLocating(false);
         setLocationError(false);
         // Auto-fill address from coordinates
         const placeName = await getPlaceName(newCoords.lat, newCoords.lng);
         setAddress(placeName);
+        setIsLocating(false);
       },
       () => {
         setIsLocating(false);
@@ -358,7 +537,6 @@ function OrgForm() {
           required
         />
       </div>
-
       <div className="space-y-2">
         <Label htmlFor="org-email">Email</Label>
         <Input
@@ -370,7 +548,6 @@ function OrgForm() {
           required
         />
       </div>
-
       <div className="space-y-2">
         <Label htmlFor="org-password">Password</Label>
         <Input
@@ -394,44 +571,104 @@ function OrgForm() {
           onChange={(e) => setPhone(e.target.value)}
           required
         />
+        <p className="text-xs text-muted-foreground">
+          This number will be used in emergency situations to connect with you.
+        </p>
       </div>
 
-      {/* Current Location Button */}
-      <div className="space-y-1">
-        <Label>
-          Set Your Current Location <span className="text-red-500">*</span>
+      {/* Address search with autocomplete */}
+      <div className="space-y-2" ref={wrapperRef}>
+        <Label htmlFor="org-address">
+          Organization Location
         </Label>
-        <button
-          type="button"
-          onClick={handleGeolocation}
-          disabled={isLocating}
-          className={`w-full flex items-center justify-center gap-2 py-2 px-3 border-2 border-dashed rounded-xl transition-all font-semibold ${
-            coords
-              ? "border-green-500 text-green-600 bg-green-50"
-              : locationError
-                ? "border-red-500 text-red-600 bg-red-50"
-                : "border-gray-200 text-gray-500 hover:border-red-300 hover:text-red-600"
-          }`}
+        <p className="text-xs text-muted-foreground">
+          Search for your location or use{" "}
+          <MapPinned className="inline h-3 w-3" /> to set current location
+        </p>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <Input
+              id="org-address"
+              placeholder="Search your location, e.g. Lakeside, Pokhara"
+              value={address}
+              onChange={(e) => handleAddressChange(e.target.value)}
+              onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+              className={locationError && !coords ? "border-red-500" : ""}
+              required
+            />
+            {searchingPlaces && (
+              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-gray-400" />
+            )}
+            {/* Suggestions dropdown */}
+            {showSuggestions && suggestions.length > 0 && (
+              <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                {suggestions.map((place, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleSelectSuggestion(place)}
+                    className="w-full px-3 py-2 text-left text-sm hover:bg-gray-50 flex items-start gap-2 border-b last:border-b-0"
+                  >
+                    <MapPin className="h-4 w-4 text-gray-400 mt-0.5 shrink-0" />
+                    <span className="line-clamp-2">{place.displayName}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={handleGeolocation}
+            disabled={isLocating}
+            className={`shrink-0 ${coords ? "border-green-500 text-green-600 bg-green-50 hover:bg-green-100" : ""}`}
+            title="Use current location"
+          >
+            {isLocating ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <MapPinned className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+        {/* Selected location display */}
+        {coords && address && (
+          <div className="flex items-center gap-2 text-xs text-green-600 bg-green-50 px-3 py-2 rounded-lg">
+            <MapPin className="h-3 w-3" />
+            <span className="font-medium">Selected:</span>
+            <span className="truncate">{address}</span>
+          </div>
+        )}
+      </div>
+
+      <div className="flex mt-2 gap-2 items-center ">
+        <input
+          type="checkbox"
+          id="org-terms"
+          checked={acceptedTerms}
+          onChange={(e) => setAcceptedTerms(e.target.checked)}
+          className="mt-1 h-3 w-3 rounded border-gray-300 text-red-600 focus:ring-red-500"
+        />
+        <Label
+          htmlFor="org-terms"
+          className="text-xs text-muted-foreground cursor-pointer"
         >
-          {isLocating ? (
-            <Loader2 size={18} className="animate-spin" />
-          ) : (
-            <Navigation size={18} />
-          )}
-          <span>
-            {isLocating
-              ? "Locating..."
-              : coords
-                ? address || "Location Captured ✓"
-                : "Use My Current Location"}
-          </span>
-        </button>
+          I agree to the{" "}
+          <Link href="/terms-privacy" className="text-red-500 hover:underline">
+            Terms and Conditions
+          </Link>{" "}
+          and{" "}
+          <Link href="/terms-privacy" className="text-red-500 hover:underline">
+            Privacy Policy
+          </Link>
+        </Label>
       </div>
 
       <Button
         type="submit"
         className="w-full bg-red-600 hover:bg-red-700"
-        disabled={loading}
+        disabled={loading || !acceptedTerms}
       >
         {loading ? (
           <>
@@ -446,14 +683,25 @@ function OrgForm() {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Main Register Page                                                */
-/* ------------------------------------------------------------------ */
 
 export default function RegisterPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-linear-to-br from-red-50 to-white px-4 py-8">
-      <Card className="w-full max-w-md">
+      <Card className="w-full max-w-md relative">
+        <button
+          onClick={() => window.history.back()}
+          className="absolute top-4 left-4 p-2 rounded-full hover:bg-gray-100 transition-colors"
+          title="Go Back"
+        >
+          <ArrowLeft className="h-5 w-5 text-gray-600" />
+        </button>
+        <Link
+          href="/"
+          className="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100 transition-colors"
+          title="Go to Home"
+        >
+          <Home className="h-5 w-5 text-gray-600" />
+        </Link>
         <CardHeader className="text-center">
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
             <Droplet className="h-6 w-6 text-red-600" />
