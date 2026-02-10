@@ -11,6 +11,7 @@ import type { Donor } from "@/types";
 // import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import CallButton from "@/components/donor/CallButton";
 
 const DonorMap = dynamic(() => import("@/mapComponents/DonorMapWrapper"), {
   ssr: false,
@@ -129,7 +130,7 @@ export default function MapPage() {
           radius: (radius * 1000).toString(), // convert km to meters
         });
         if (bloodType) params.set("bloodType", bloodType);
-        else console.log("params: "+params);
+        else console.log("params: " + params);
 
         const res = await fetch(`/api/search?${params}`);
         if (res.ok) {
@@ -191,8 +192,8 @@ export default function MapPage() {
                   key={type}
                   onClick={() => toggleBloodType(type)}
                   className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${selectedBloodTypes.includes(type)
-                      ? "bg-red-500 text-white shadow-md"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    ? "bg-red-500 text-white shadow-md"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                     }`}
                 >
                   {type}
@@ -288,9 +289,9 @@ export default function MapPage() {
               {sortedDonors.length > 0 && (
                 <div className="pointer-events-none absolute top-4 right-4 z-9999 flex flex-col items-end space-y-2">
                   {donorsWithDistance.map(({ donor, distanceKm }) => (
-                    <a
+                    <div
                       key={donor._id}
-                      href={`mailto:${donor.email}`}
+                      // href={`mailto:${donor.email}`}
                       className="pointer-events-auto group block w-full max-w-sm"
                     >
                       <Card className="overflow-hidden border-white/25 bg-white/30 text-xs text-gray-900 shadow-xl backdrop-blur-2xl transition-all hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/50 hover:shadow-2xl py-1">
@@ -301,15 +302,18 @@ export default function MapPage() {
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
-                                <p className="truncate text-sm font-semibold text-gray-900 group-hover:text-gray-950">
-                                  {donor.name}
+                                <p className=" flex gap-3 truncate text-sm font-semibold text-gray-900 group-hover:text-gray-950">
+                                  <span>{donor.name}</span>
+                                  <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-600 shadow-sm">
+                                    {distanceKm.toFixed(1)} km
+                                  </span>
                                 </p>
-                                <p className="mt-0.5 line-clamp-1 text-[11px] text-gray-600">
-                                  {placeName || "Selected location"}
+                                <p className="mt-0.5 line-clamp-1 text-[11px] text-gray-600 flex gap-3">
+                                    {placeName || "Selected location"}
                                 </p>
                               </div>
-                              <Badge className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-600 shadow-sm">
-                                {distanceKm.toFixed(1)} km
+                              <Badge className="bg-transparent">
+                                <CallButton donorId={donor._id} donorName={donor.name} />
                               </Badge>
                             </div>
 
@@ -326,7 +330,7 @@ export default function MapPage() {
                           </div>
                         </div>
                       </Card>
-                    </a>
+                    </div>
                   ))}
                 </div>
               )}
