@@ -25,7 +25,7 @@ export default function DonorSearchForm() {
 
     if (!coords) {
       setError(
-        "Please click 'Use My Current Location' so we know where to search.",
+        "Please add your location details.",
       );
       return;
     }

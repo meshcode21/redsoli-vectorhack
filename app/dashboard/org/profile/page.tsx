@@ -34,6 +34,7 @@ interface OrgProfile {
   address: string;
   role: string;
   isPremium: boolean;
+  points: number;
   createdAt: string;
   location?: {
     type: string;
@@ -89,10 +90,6 @@ export default function OrgProfilePage() {
       })
     : "";
 
-
-    //  Loading State
-
-
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col">
@@ -112,10 +109,6 @@ export default function OrgProfilePage() {
       </div>
     );
   }
-
-  /* -----------------------------------
-     UI
-  ----------------------------------- */
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -144,7 +137,7 @@ export default function OrgProfilePage() {
 
                   <Badge className="bg-amber-100 text-amber-700">
                     <Star className="mr-1 h-3 w-3 fill-current" />
-                    Token:100
+                    Tokens: {org.points}
                   </Badge>
                 </div>
               </CardHeader>
@@ -211,7 +204,7 @@ export default function OrgProfilePage() {
               </CardHeader>
 
               <CardContent>
-                <div className="h-[300px] rounded-lg overflow-hidden border">
+                <div className="h-75 rounded-lg overflow-hidden border">
                   <DonorMapWrapper
                     center={orgLocation}
                     zoom={15}

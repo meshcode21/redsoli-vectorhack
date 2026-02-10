@@ -11,7 +11,7 @@ export async function GET(
     const { id } = await params;
 
     const org = await Organization.findById(id).select(
-      "_id name orgName email phone address role isPremium createdAt location"
+      "_id name orgName email phone address role isPremium points createdAt location"
     );
 
     if (!org) {

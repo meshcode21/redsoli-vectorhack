@@ -44,13 +44,13 @@ export async function POST(request: NextRequest) {
       }
 
       console.log("Recipient email is", recipientEmail);
-      console.log("Organization points is", recipientEmail.length);
+      console.log("Organization points is", Org.points);
 
       Org.points = Number(Org.points) - 1;
       await Org.save();
     }
 
-    if (Org && Org.points < 0) {
+    if (Org && Org.points <= 0) {
       return NextResponse.json({ error: "Not enough points" }, { status: 400 });
     }
 

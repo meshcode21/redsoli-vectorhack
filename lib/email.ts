@@ -36,7 +36,7 @@ export async function sendAlertEmail({
         : "ℹ️ Normal";
 
  const info = await transporter.sendMail({
-  from: `"Redsoil Blood Bank" <${process.env.SENDER_EMAIL}>`,
+  from: `"Redsoil Blood" <${process.env.SENDER_EMAIL}>`,
   to,
   subject: `Blood Donation Request – ${bloodType} Needed`,
 
