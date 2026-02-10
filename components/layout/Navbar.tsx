@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Droplets, Menu, LogOut, User } from "lucide-react";
+import { Droplets, Menu, LogOut, User, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/sheet";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
+import { toast } from "sonner";
 
 const publicLinks = [
   { href: "/", label: "Home" },
@@ -89,6 +90,15 @@ export default function Navbar() {
               >
                 <LogOut className="h-4 w-4" />
                 Logout
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="text-muted-foreground hover:text-foreground"
+                aria-label="Notifications"
+                onClick={() => toast.info("No Notifications Yet")}
+              >
+                <Bell className="h-5 w-5" />
               </Button>
             </>
           ) : (

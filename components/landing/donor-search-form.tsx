@@ -1,24 +1,24 @@
 'use client';
 import React, { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Droplet, Search, Navigation, Loader2, AlertCircle } from 'lucide-react';
+import { Search, Navigation, Loader2, AlertCircle } from 'lucide-react';
 import { BLOOD_TYPES } from '@/lib/constants';
 
 export default function DonorSearchForm() {
     const router = useRouter();
     const pathname = usePathname();
-    const [radius, setRadius] = useState(5);
-    const [bloodType, setBloodType] = useState("");
+    const [radius, setRadius] = useState(0);
+    const [selectedBloodTypes, setSelectedBloodTypes] = useState<string[]>([]);
     const [isLocating, setIsLocating] = useState(false);
-    const [coords, setCoords] = useState<{lat: number, lng: number} | null>(null);
-    
+    const [coords, setCoords] = useState<{ lat: number, lng: number } | null>(null);
+
     // Error state for validation
     const [error, setError] = useState<string | null>(null);
 
     const handleGeolocation = () => {
         setError(null); // Clear errors when trying to locate
         if (!navigator.geolocation) return alert("Geolocation not supported");
-        
+
         setIsLocating(true);
         navigator.geolocation.getCurrentPosition(
             (position) => {
@@ -28,7 +28,7 @@ export default function DonorSearchForm() {
                 });
                 setIsLocating(false);
             },
-            (error) => {
+            () => {
                 setIsLocating(false);
                 setError("Please allow location access to find donors near you.");
             }
@@ -40,11 +40,7 @@ export default function DonorSearchForm() {
         setError(null);
 
         // --- VALIDATION LOGIC ---
-        // bloodGroup can be "all" or a specific type, both are valid
-        if (!bloodType) {
-            setError("Please select a blood group.");
-            return;
-        }
+        // Blood type is optional: no selection means "all blood types"
 
         if (!coords) {
             setError("Please click 'Use My Current Location' so we know where to search.");
@@ -53,18 +49,21 @@ export default function DonorSearchForm() {
 
         // If validation passes, redirect
         const params = new URLSearchParams({
-            bloodType,
             radius: radius.toString(),
             lat: coords.lat.toString(),
             lng: coords.lng.toString()
         });
+
+        if (selectedBloodTypes.length > 0) {
+            params.set("bloodTypes", selectedBloodTypes.join(","));
+        }
 
         router.push(`${pathname}/map?${params.toString()}`);
     };
 
     return (
         <form className="space-y-6" onSubmit={handleSubmit}>
-            
+
             {/* Error Message Display */}
             {error && (
                 <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl flex items-center gap-2 text-sm font-medium animate-in fade-in slide-in-from-top-1">
@@ -73,62 +72,72 @@ export default function DonorSearchForm() {
                 </div>
             )}
 
-            {/* 1. Blood Group Selection */}
-            <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">Blood Group Required</label>
-                <div className="relative">
-                    <select 
-                        value={bloodType}
-                        onChange={(e) => {
-                            setBloodType(e.target.value);
-                            setError(null);
-                        }}
-                        className={`w-full appearance-none bg-gray-50 border rounded-xl px-4 py-3.5 focus:ring-2 focus:ring-red-500 outline-none transition-all cursor-pointer ${error && !bloodType ? 'border-red-500' : 'border-gray-200'}`}
-                    >
-                        <option value="" disabled hidden>Select Blood Type</option>
-                        <option value="all">All Blood Types</option>
-                        {BLOOD_TYPES.map((type) => (
-                            <option key={type} value={type}>{type}</option>
-                        ))}
-                    </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-                        <Droplet size={18} />
-                    </div>
+            {/* 1. Blood Group Selection (toggle pills, multi-select; none = all types) */}
+            <div className="space-y-3">
+                <label className="block text-sm font-bold text-gray-700 mb-2">
+                    Blood Type Required <span className="text-red-500">*</span>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                    {BLOOD_TYPES.map((type) => (
+                        <button
+                            key={type}
+                            type="button"
+                            onClick={() => {
+                                setSelectedBloodTypes((prev) =>
+                                    prev.includes(type)
+                                        ? prev.filter((t) => t !== type)
+                                        : [...prev, type],
+                                );
+                                setError(null);
+                            }}
+                            className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${selectedBloodTypes.includes(type)
+                                ? "bg-red-500 text-white shadow-md"
+                                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                                }`}
+                        >
+                            {type}
+                        </button>
+                    ))}
                 </div>
+                {selectedBloodTypes.length === 0 && (
+                    <p className="text-xs text-red-500">
+                        No filter = all blood types
+                    </p>
+                )}
             </div>
+
 
             {/* 2. Radius Slider */}
             <div>
                 <div className="flex justify-between mb-3">
-                    <label className="text-sm font-bold text-gray-700 tracking-tight">Search Radius</label>
+                    <label className="text-sm font-bold text-gray-700 tracking-tight">Search Radius <span className="text-red-500">*</span></label>
                     <span className="bg-red-50 text-red-600 text-xs font-bold px-2 py-1 rounded">{radius} km</span>
                 </div>
-                <input 
-                    type="range" 
-                    min="1" max="50" 
-                    className="w-full h-2 bg-gray-100 rounded-lg appearance-none cursor-pointer accent-red-600" 
-                    value={radius}
-                    onChange={(e) => setRadius(parseInt(e.target.value))}
-                />
+                    <input
+                        type="range"
+                        min="1" max="50"
+                        className="w-full h-2 accent-red-500 cursor-pointer"
+                        value={radius}
+                        onChange={(e) => setRadius(parseInt(e.target.value))}
+                    />
             </div>
 
             {/* 3. Current Location Button */}
-            <button 
+            <button
                 type="button"
                 onClick={handleGeolocation}
-                disabled={isLocating}
-                className={`w-full flex items-center justify-center gap-2 py-3 px-4 border-2 border-dashed rounded-xl transition-all font-semibold ${
-                    coords 
-                        ? 'border-green-500 text-green-600 bg-green-50' 
-                        : (error && !coords ? 'border-red-400 text-red-600 bg-red-50' : 'border-gray-200 text-gray-500 hover:border-red-300 hover:text-red-600')
-                }`}
+                disabled={isLocating || !!coords}
+                className={`w-full flex items-center justify-center gap-2 py-3 px-4 border-2 border-dashed rounded-xl transition-all font-semibold ${coords
+                    ? 'border-green-500 text-gray-600 cursor-pointer bg-green-50'
+                    : (error && !coords ? 'border-red-400 text-red-600 bg-red-50' : 'border-gray-200 text-gray-500 hover:border-red-300 hover:text-red-600')
+                    }`}
             >
                 {isLocating ? <Loader2 size={18} className="animate-spin" /> : <Navigation size={18} />}
                 <span>{isLocating ? "Locating..." : coords ? "Location Captured ✓" : "Use My Current Location"}</span>
             </button>
 
             {/* Submit Button */}
-            <button 
+            <button
                 type="submit"
                 className="w-full bg-red-600 text-white py-4 rounded-2xl font-bold text-lg shadow-[0_10px_20px_rgba(220,38,38,0.2)] hover:bg-red-700 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-3 active:scale-95"
             >
