@@ -268,9 +268,11 @@ export default function OrgDashboard() {
         {/* Sidebar with Tabs */}
         <aside className="w-[400px] bg-white shadow-2xl z-20 flex flex-col">
           <Tabs defaultValue="filter" className="flex flex-col h-full">
-            <TabsList className="grid w-full grid-cols-2 p-2 bg-gray-100">
-              <TabsTrigger value="filter">Filter</TabsTrigger>
-              <TabsTrigger value="broadcast">
+            <TabsList className="grid w-full grid-cols-2 pb-5 ">
+              <TabsTrigger className="w-full" value="filter">
+                Filter
+              </TabsTrigger>
+              <TabsTrigger className="w-full" value="broadcast">
                 Broadcasting{" "}
                 {selectedDonorIds.size > 0 && `(${selectedDonorIds.size})`}
               </TabsTrigger>

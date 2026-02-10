@@ -81,7 +81,14 @@ export interface IOrgDocument extends IUserDocument {
   role: "organization";
   orgName: string;
   address?: string;
-  isPremium: boolean;
+  isPremium: {
+    type: Boolean;
+    default: true;
+  };
+  points: {
+    type: Number;
+    default: 100;
+  };
   licenseNumber?: string;
 }
 
@@ -89,7 +96,8 @@ const orgSchema = new Schema<IOrgDocument>(
   {
     orgName: { type: String, required: true, trim: true },
     address: { type: String, trim: true },
-    isPremium: { type: Boolean, default: false },
+    isPremium: { type: Boolean, default: true },
+    points: { type: Number, default: 100 },
     licenseNumber: { type: String },
   },
   { _id: false },
