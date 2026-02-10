@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, Circle, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -46,8 +46,10 @@ interface DonorMapProps {
   /** List of donors to display as markers */
   // donors?: Donor[];
   donors?: Donor[];
-  /** Search radius in meters (draws a circle) */
+  /** Search radius in kilometers (draws a circle + can adjust bounds) */
   radius?: number;
+  /** If true, fit to radius only once (on first ready), not on every radius change */
+  fitOnce?: boolean;
 }
 
 
@@ -57,12 +59,18 @@ interface MapProps {
 }
 
 // Internal controller to handle the "Zoom to Fit" logic
-function ChangeView({ center, radius }: DonorMapProps) {
+function ChangeView({ center, radius, fitOnce }: DonorMapProps) {
   const map = useMap();
+  const [hasFitted, setHasFitted] = useState(false);
 
   useEffect(() => {
     // Guard: ensure map exists, is ready, and has valid parameters
     if (!map || !center || (center.lat === 0 && center.lng === 0) || !radius) {
+      return;
+    }
+
+    // When fitOnce=true, only animate the first time
+    if (fitOnce && hasFitted) {
       return;
     }
 
@@ -75,8 +83,8 @@ function ChangeView({ center, radius }: DonorMapProps) {
         }
 
         // Create and use circle for bounds calculation
-        const circle = L.circle([center.lat, center.lng], { 
-          radius: radius * 1000 
+        const circle = L.circle([center.lat, center.lng], {
+          radius: radius * 1000,
         }).addTo(map);
         
         const bounds = circle.getBounds();
@@ -89,6 +97,9 @@ function ChangeView({ center, radius }: DonorMapProps) {
             animate: true,
             maxZoom: 15,
           });
+          if (fitOnce) {
+            setHasFitted(true);
+          }
         } else {
           // Fallback to setView if bounds invalid
           map.setView([center.lat, center.lng], 13);
@@ -106,7 +117,7 @@ function ChangeView({ center, radius }: DonorMapProps) {
     }, 150);
 
     return () => clearTimeout(timer);
-  }, [center, radius, map]);
+  }, [center, radius, map, fitOnce, hasFitted]);
 
   return null;
 }
@@ -116,6 +127,7 @@ export default function DonorMap({
   zoom = 13,
   donors = [],
   radius,
+  fitOnce,
 }: DonorMapProps) {
   useEffect(() => {
     fixLeafletIcons();
@@ -136,7 +148,11 @@ export default function DonorMap({
       />
 
       {/* ChangeView controller */}
-      <ChangeView center={center} radius={radius ? radius : undefined} />
+      <ChangeView
+        center={center}
+        radius={radius ? radius : undefined}
+        fitOnce={fitOnce}
+      />
 
       {/* Hospital / Search center marker - only show if valid coordinates */}
       {(center.lat !== 0 || center.lng !== 0) && (
