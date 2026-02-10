@@ -101,17 +101,17 @@ export default function Hero() {
         {/* Stats */}
         <div className="mt-16 grid grid-cols-3 gap-8 border-t pt-10 md:gap-16">
           <div>
-            <p className="text-3xl font-bold text-red-600">25+</p>
+            <p className="text-3xl font-bold text-red-600">2.4k+</p>
             <p className="mt-1 text-sm text-muted-foreground">Active Donors</p>
           </div>
           <div>
-            <p className="text-3xl font-bold text-red-600">3</p>
+            <p className="text-3xl font-bold text-red-600">150+</p>
             <p className="mt-1 text-sm text-muted-foreground">
               Partner Hospitals
             </p>
           </div>
           <div>
-            <p className="text-3xl font-bold text-red-600">20km</p>
+            <p className="text-3xl font-bold text-red-600">50km</p>
             <p className="mt-1 text-sm text-muted-foreground">Search Radius</p>
           </div>
         </div>
