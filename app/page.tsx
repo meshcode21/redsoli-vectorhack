@@ -1,10 +1,22 @@
+"use client";
 import Navbar from "@/components/layout/Navbar";
 import Hero from "@/components/landing/Hero";
 import Features from "@/components/landing/Features";
 import GuestSearch from "@/components/landing/GuestSearch";
-import { Droplets } from "lucide-react";
+import { Droplets, Loader2 } from "lucide-react";
+import { useSession } from "next-auth/react";
 
 export default function HomePage() {
+  const { data: session, status } = useSession();
+
+  if (status === "loading") {
+    return (
+      <div className="flex min-h-screen items-center justify-center flex-col">
+        <Loader2 className="h-8 w-8 animate-spin text-red-600" />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       {/* <Navbar /> */}
