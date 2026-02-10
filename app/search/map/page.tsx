@@ -3,7 +3,16 @@
 import { useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { Search, MapPin, Loader2, Phone, Mail, UserRoundSearch, Eye } from "lucide-react";
+import {
+  Search,
+  MapPin,
+  Loader2,
+  Phone,
+  Mail,
+  UserRoundSearch,
+  Eye,
+  ArrowLeft,
+} from "lucide-react";
 import { BLOOD_TYPES } from "@/lib/constants";
 import { calculateDistance, getPlaceName } from "@/lib/geo";
 import { toast } from "sonner";
@@ -43,11 +52,9 @@ export default function MapPage() {
 
   const initialSelectedBloodTypes: string[] = bloodTypesParam
     ? bloodTypesParam
-      .split(",")
-      .map((t) => t.trim())
-      .filter((t) =>
-        BLOOD_TYPES.includes(t as (typeof BLOOD_TYPES)[number]),
-      )
+        .split(",")
+        .map((t) => t.trim())
+        .filter((t) => BLOOD_TYPES.includes(t as (typeof BLOOD_TYPES)[number]))
     : [];
   const initialRadius = parseInt(searchParams.get("radius") || "10");
 
@@ -187,11 +194,20 @@ export default function MapPage() {
       <main className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
         <aside className="w-96 p-8 bg-white shadow-2xl z-20 flex flex-col gap-6">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">Find Donors</h2>
-            <p className="text-sm text-gray-500">
-              Select blood types and radius
-            </p>
+          <div className="flex items-start gap-3">
+            <button
+              onClick={() => window.history.back()}
+              className="p-2 rounded-full hover:bg-gray-100 transition-colors -ml-2 mt-0.5"
+              title="Go Back"
+            >
+              <ArrowLeft className="h-5 w-5 text-gray-600" />
+            </button>
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900">Find Donors</h2>
+              <p className="text-sm text-gray-500">
+                Select blood types and radius
+              </p>
+            </div>
           </div>
 
           {/* Blood Type Toggle Pills */}
@@ -204,10 +220,11 @@ export default function MapPage() {
                 <button
                   key={type}
                   onClick={() => toggleBloodType(type)}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${selectedBloodTypes.includes(type)
-                    ? "bg-red-500 text-white shadow-md"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                    }`}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
+                    selectedBloodTypes.includes(type)
+                      ? "bg-red-500 text-white shadow-md"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
                 >
                   {type}
                 </button>

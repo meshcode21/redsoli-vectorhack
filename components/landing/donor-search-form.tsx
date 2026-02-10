@@ -8,7 +8,7 @@ import LocationSearch from "@/components/ui/location-search";
 export default function DonorSearchForm() {
   const router = useRouter();
   const pathname = usePathname();
-  const [radius, setRadius] = useState(0);
+  const [radius, setRadius] = useState(5);
   const [selectedBloodTypes, setSelectedBloodTypes] = useState<string[]>([]);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(
     null,
@@ -26,7 +26,7 @@ export default function DonorSearchForm() {
 
     if (!coords) {
       setError(
-        "Please click 'Use My Current Location' so we know where to search.",
+        "Please add your location details.",
       );
       return;
     }
