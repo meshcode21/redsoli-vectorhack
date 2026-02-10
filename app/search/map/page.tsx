@@ -289,12 +289,7 @@ export default function MapPage() {
         <section className="flex-1 relative h-full">
           {hasValidLocation ? (
             <>
-              <DonorMap
-                key={`map-${center.lat}-${center.lng}-${radius}-${donors.length}`}
-                center={center}
-                radius={radius}
-                donors={sortedDonors}
-              />
+              <DonorMap center={center} radius={radius} donors={sortedDonors} />
 
               {/* Floating donors toasts on the right side of the map (each item free-floating, always visible) */}
               {sortedDonors.length > 0 && (
