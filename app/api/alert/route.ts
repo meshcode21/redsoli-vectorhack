@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
 
     console.log("Session is", user);
 
-    const { recipientEmail, donorName, bloodType, urgency, message } =
+    const { recipientEmail, donorName, bloodType, urgency, message , number } =
       parsed.data;
 
     let Org: any = null;
@@ -60,6 +60,7 @@ export async function POST(request: NextRequest) {
       bloodType,
       urgency,
       message,
+      number,
     });
 
     return NextResponse.json({

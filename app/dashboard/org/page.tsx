@@ -236,6 +236,7 @@ export default function OrgDashboard() {
             recipientEmail: donor.email,
             donorName: donor.name,
             bloodType: donor.bloodType,
+            number: donor.phone,
             urgency,
             message: message.trim(),
           }),

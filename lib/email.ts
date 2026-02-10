@@ -15,6 +15,7 @@ interface AlertEmailParams {
   bloodType: string;
   urgency: "normal" | "urgent" | "emergency";
   message?: string;
+  number?: string;
 }
 
 /**
@@ -25,6 +26,7 @@ export async function sendAlertEmail({
   to,
   donorName,
   bloodType,
+  number,
   urgency,
   message,
 }: AlertEmailParams) {
@@ -72,6 +74,7 @@ Redsoil Team
     <p><strong>Priority:</strong> ${urgencyLabel}</p>
 
     ${message ? `<p><strong>Message:</strong> ${message}</p>` : ""}
+    ${number ? `<p><strong>Phone:</strong> ${number}</p>` : ""}
 
     <hr />
 

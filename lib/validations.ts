@@ -51,6 +51,7 @@ export const alertSchema = z.object({
   bloodType: bloodTypeEnum,
   urgency: z.enum(["normal", "urgent", "emergency"]),
   message: z.string().max(500).optional(),
+  number: z.string().min(7).max(20).optional(),
 });
 
 export type AlertInput = z.infer<typeof alertSchema>;
