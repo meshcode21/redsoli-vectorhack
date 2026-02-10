@@ -35,25 +35,54 @@ export async function sendAlertEmail({
         ? "⚠️ URGENT"
         : "ℹ️ Normal";
 
-  const info = await transporter.sendMail({
-    from: `"Readsoil Bank Reservoir" <${process.env.SENDER_EMAIL}>`,
-    to,
-    subject: `${urgencyLabel} — Blood Donation Request (${bloodType})`,
-    html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2 style="color: #dc2626;">Redsoil — Blood Donation Alert</h2>
-        <p>Dear <strong>${donorName}</strong>,</p>
-        <p>A hospital in Pokhara urgently needs <strong>${bloodType}</strong> blood.</p>
-        <p><strong>Priority:</strong> ${urgencyLabel}</p>
-        ${message ? `<p><strong>Message:</strong> ${message}</p>` : ""}
-        <hr style="border-color: #e5e7eb;" />
-        <p style="color: #6b7280; font-size: 14px;">
-          This is an automated alert from Redsoil Blood Donation Platform.
-          If you are available, please contact your nearest hospital.
-        </p>
-      </div>
-    `,
-  });
+ const info = await transporter.sendMail({
+  from: `"Redsoil Blood Bank" <${process.env.SENDER_EMAIL}>`,
+  to,
+  subject: `Blood Donation Request – ${bloodType} Needed`,
+
+  headers: {
+    "X-Mailer": "Redsoil Mailer",
+    "X-Priority": "3",
+  },
+
+  text: `
+Hello ${donorName},
+
+There is an urgent need for ${bloodType} blood.
+
+Priority: ${urgencyLabel}
+
+${message ? `Message: ${message}` : ""}
+
+This is an automated alert from Redsoil Blood Donation Platform.
+You are receiving this email because you registered as a donor.
+
+Regards,
+Redsoil Team
+`,
+
+  html: `
+  <div style="font-family: sans-serif; max-width:600px; margin:0 auto;">
+    <h2 style="color:#dc2626;">Redsoil — Blood Donation Alert</h2>
+
+    <p>Dear <strong>${donorName}</strong>,</p>
+
+    <p>There is an urgent need for <strong>${bloodType}</strong> blood.</p>
+
+    <p><strong>Priority:</strong> ${urgencyLabel}</p>
+
+    ${message ? `<p><strong>Message:</strong> ${message}</p>` : ""}
+
+    <hr />
+
+    <p style="color:#6b7280;font-size:14px;">
+      You are receiving this email because you registered as a donor on Redsoil.
+      You can manage your notification preferences in your account.
+    </p>
+  </div>
+  `,
+});
+
 
   return info;
 }

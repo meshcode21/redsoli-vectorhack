@@ -44,12 +44,21 @@ export default function Hero() {
             className="bg-red-600 text-lg hover:bg-red-700"
           >
             <Link href="/search">
-              Find Blood
+              Find Donor
               <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg" className="text-lg">
-            <Link href="/dashboard/donor">{isAuthenticated ? "View Profile" : "Login"}</Link>
+            <Link href="/dashboard/donor" className="flex items-center">
+              {isAuthenticated ? (
+                "View Profile"
+              ) : (
+                <span className="flex items-center justify-center gap-2">
+                  <span>Login</span>
+                  <LogIn className="h-5 w-5" />
+                </span>
+              )}
+            </Link>
           </Button>
         </div>
 
