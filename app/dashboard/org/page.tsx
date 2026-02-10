@@ -52,6 +52,7 @@ export default function OrgDashboard() {
   const [donors, setDonors] = useState<Donor[]>([]);
   const [loadingDonors, setLoadingDonors] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [points, setPoints] = useState(0);
 
   // Broadcasting state
   const [selectedDonorIds, setSelectedDonorIds] = useState<Set<string>>(
@@ -67,6 +68,7 @@ export default function OrgDashboard() {
   const [placeName, setPlaceName] = useState<string>("");
 
   // Fetch org profile on mount
+
   useEffect(() => {
     async function fetchProfile() {
       if (!session?.user?.id) return;
@@ -84,6 +86,10 @@ export default function OrgDashboard() {
     }
     fetchProfile();
   }, [session?.user?.id]);
+
+  useEffect(() => {
+    setPoints(orgProfile?.points || 0);
+  }, [orgProfile]);
 
   // Org's location
   const orgLocation = useMemo(() => {
@@ -234,8 +240,12 @@ export default function OrgDashboard() {
             message: message.trim(),
           }),
         });
-        if (res.ok) successCount++;
-        else failCount++;
+        if (res.ok) {
+          successCount++;
+          setPoints((prev) => prev - 1);
+        } else {
+          failCount++;
+        }
       } catch {
         failCount++;
       }
@@ -490,7 +500,7 @@ export default function OrgDashboard() {
                   <span>{message.length}/500</span>
                   <Badge className="bg-amber-100 text-amber-700">
                     <Star className="mr-1 h-3 w-3 fill-current" />
-                    Tokens: {orgProfile?.points ?? 0}
+                    Tokens: {points}
                   </Badge>
                 </div>
 
