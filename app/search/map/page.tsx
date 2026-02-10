@@ -32,22 +32,33 @@ export default function MapPage() {
   // Get initial values from URL params
   const initialLat = parseFloat(searchParams.get("lat") || "0");
   const initialLng = parseFloat(searchParams.get("lng") || "0");
-  const initialBloodGroup = searchParams.get("bloodGroup") || "";
+  // Pre-selected blood types come from the landing form:
+  // - ?bloodTypes=A+,O- (comma-separated, multi-select)
+  // - or legacy ?bloodType=A+ (single)
+  const bloodTypesParam = searchParams.get("bloodTypes") || "";
+  const bloodTypeParam = searchParams.get("bloodType") || "";
+
+  const initialSelectedBloodTypes: string[] = bloodTypesParam
+    ? bloodTypesParam
+        .split(",")
+        .map((t) => t.trim())
+        .filter((t) =>
+          BLOOD_TYPES.includes(t as (typeof BLOOD_TYPES)[number]),
+        )
+    : bloodTypeParam &&
+        bloodTypeParam !== "all" &&
+        BLOOD_TYPES.includes(bloodTypeParam as (typeof BLOOD_TYPES)[number])
+      ? [bloodTypeParam]
+      : [];
   const initialRadius = parseInt(searchParams.get("radius") || "10");
 
   // Location state
   const [center] = useState({ lat: initialLat, lng: initialLng });
   const [placeName, setPlaceName] = useState<string>("");
 
-  // Filter state - pre-select blood type from URL if specific (not "all")
+  // Filter state - pre-select blood types from URL
   const [selectedBloodTypes, setSelectedBloodTypes] = useState<string[]>(
-    initialBloodGroup &&
-      initialBloodGroup !== "all" &&
-      BLOOD_TYPES.includes(
-        initialBloodGroup as (typeof BLOOD_TYPES)[number],
-      )
-      ? [initialBloodGroup]
-      : [],
+    initialSelectedBloodTypes,
   );
   const [radius, setRadius] = useState(initialRadius); // km
 
@@ -222,7 +233,7 @@ export default function MapPage() {
               max="50"
               value={radius}
               onChange={(e) => setRadius(parseInt(e.target.value))}
-              className="w-full h-2 accent-red-600 cursor-pointer"
+              className="w-full h-2 accent-red-500 cursor-pointer"
             />
           </div>
 
