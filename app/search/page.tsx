@@ -5,7 +5,7 @@ export default function page() {
     return (
         <>
             {/* --- Hero Section --- */}
-            <main className="relative overflow-hidden">
+            <main className="relative overflow-auto">
                 {/* Background Decorative Circles */}
                 <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/4 w-96 h-96 bg-red-50 rounded-full blur-3xl opacity-50" />
                 <div className="absolute bottom-0 left-0 translate-y-1/2 -translate-x-1/4 w-96 h-96 bg-red-50 rounded-full blur-3xl opacity-50" />
