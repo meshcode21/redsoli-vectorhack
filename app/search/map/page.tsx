@@ -43,9 +43,9 @@ export default function MapPage() {
 
   const initialSelectedBloodTypes: string[] = bloodTypesParam
     ? bloodTypesParam
-        .split(",")
-        .map((t) => t.trim())
-        .filter((t) => BLOOD_TYPES.includes(t as (typeof BLOOD_TYPES)[number]))
+      .split(",")
+      .map((t) => t.trim())
+      .filter((t) => BLOOD_TYPES.includes(t as (typeof BLOOD_TYPES)[number]))
     : [];
   const initialRadius = parseInt(searchParams.get("radius") || "10");
 
@@ -205,11 +205,10 @@ export default function MapPage() {
                 <button
                   key={type}
                   onClick={() => toggleBloodType(type)}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${
-                    selectedBloodTypes.includes(type)
-                      ? "bg-red-500 text-white shadow-md"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                  }`}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold transition-all ${selectedBloodTypes.includes(type)
+                    ? "bg-red-500 text-white shadow-md"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    }`}
                 >
                   {type}
                 </button>
@@ -297,7 +296,7 @@ export default function MapPage() {
 
               {/* Floating donors toasts on the right side of the map (each item free-floating, always visible) */}
               {sortedDonors.length > 0 && (
-                <div className="pointer-events-none absolute top-4 right-4 z-9999 flex flex-col items-end space-y-2">
+                <div className="pointer-events-none overflow-auto absolute h-full top-0 my-1 right-4 z-9999 flex flex-col items-end space-y-2">
                   {donorsWithDistance.map(({ donor, distanceKm }) => (
                     <div
                       key={donor._id}
